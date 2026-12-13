@@ -254,7 +254,7 @@ for w in WORDS:
     subs = {w[i:i+L] for L in (2, 3) for i in range(len(w) - L + 1)}
     for s in subs: con[s] += 1; con_c[s] += c
 def pick(cnt, cc, lo, hi, cmin, n, must=()):
-    good = [s for s in cnt if lo <= cnt[s] <= hi and cc[s] >= cmin and ok_sub(s)]
+    good = sorted(s for s in cnt if lo <= cnt[s] <= hi and cc[s] >= cmin and ok_sub(s))  # sorted, so the shuffle repeats from build to build
     keep = [s for s in must if s in good]
     rest = [s for s in good if s not in keep]
     random.shuffle(rest)
@@ -498,10 +498,55 @@ print('names', len(nm), 'girl letters', len(nf), 'girl endings', len(nfe), 'boy 
 
 # ---------- specs ----------
 THE = {'US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CG', 'CF', 'DO', 'CZ', 'BS', 'GM', 'MV', 'VA', 'SB', 'MH', 'KM', 'SC'}
-ccn = {cc: (('the ' if cc in THE else '') + ci[cc]['name']) for cc in set(gc) | ccs if cc in ci}
+ccn = {cc: (('the ' if cc in THE else '') + ci[cc]['name']) for cc in sorted(set(gc) | ccs) if cc in ci}
 gb = sorted(c[0] for c in countries if len([x for x in c[3] if x in ccs]) >= 4)
 specs = {'wp': wp, 'ws': ws_, 'wc': wc, 'wpe': wpe, 'wse': wse, 'wce': wce, 'gce': gce, 'wx': wx, 'gc': gc, 'gl': gl, 'gcl': gcl, 'gb': gb,
          'nf': nf, 'nm': nmm, 'nfe': nfe, 'nme': nme, 'ccn': ccn, 'wl': wl, 'wb': wb, 'nw': nw, 'wm': wlet, 'wd': wd, 'wt': wt, 'st': st}
+# ---------- how many answers most players would know, per prompt ----------
+# The game uses these counts to keep "Harder twists" about equally hard, and moves prompts
+# with too few well-known answers (like cities in Zambia) to the "Expert" group.
+KW = [w for w in WORDS if WZ[w] >= 3.5]
+pre_k, suf_k, con_k, len_k, be_k, sig_k = (collections.Counter() for _ in range(6))
+for w in KW:
+    for L in (2, 3):
+        if len(w) > L: pre_k[w[:L]] += 1
+    for L in (2, 3, 4, 5):
+        if len(w) > L: suf_k[w[-L:]] += 1
+    for x in {w[i:i + L] for L in (2, 3, 4) for i in range(len(w) - L + 1)} - {w}: con_k[x] += 1
+    for L in (1, 2): len_k[(len(w), w[:L])] += 1
+    if len(w) >= 3: be_k[w[0] + w[-1]] += 1
+    if 4 <= len(w) <= 9: sig_k[''.join(sorted(w))] += 1
+def known_sub(seed):
+    sigs, n = set(), len(seed)
+    for m in range(1, 1 << n):
+        if bin(m).count('1') >= 4: sigs.add(''.join(sorted(seed[i] for i in range(n) if m >> i & 1)))
+    return sum(sig_k[x] for x in sigs) - (WZ[seed] >= 3.5)
+def kw(pred): return sum(1 for w in KW if pred(w))
+def famous_city(name, pop):
+    """Rough "most players could name it": very big, or a one-word name that English text mentions often.
+    Ordinary words (Nice, Reading) and multi-word names (Can Tho) say little through word frequency, so those need size."""
+    if pop >= 2_000_000: return True
+    k = ''.join(c for c in unicodedata.normalize('NFD', name.lower()) if unicodedata.category(c) != 'Mn')
+    if ' ' in k or '-' in k: return pop >= 1_000_000
+    return pop >= 100_000 and k not in WSET and ZIPF.get(k, 0) >= 2.8
+FAMOUS = [(key(name), cc, adm, first(name)) for name, a, cc, pop, adm in cl if famous_city(name, pop)]
+def kc(group):
+    seen = collections.defaultdict(set)
+    for k_, cc, adm, L in FAMOUS: seen[group(cc, adm, L)].add(k_)
+    return lambda g: len(seen.get(g, ()))
+k_cc, k_L, k_ccL, k_st = kc(lambda c, a, L: c), kc(lambda c, a, L: L), kc(lambda c, a, L: (c, L)), kc(lambda c, a, L: f'{c}-{a}')
+K = {
+    'wp': [pre_k[x] for x in wp], 'ws': [suf_k[x] for x in ws_], 'wc': [con_k[x] for x in wc],
+    'wl': [len_k[(n, x)] for n, x in wl], 'wb': [be_k[x] for x in wb], 'wm': [known_sub(x) for x in wlet],
+    'wd': [kw(lambda w, L=L: len(w) >= 4 and w[0] == L and WZ.get(w[1:], 0) >= 3.5) for L in wd],
+    'wt': [kw(lambda w, L=L: len(w) >= 4 and w[-1] == L and WZ.get(w[:-1], 0) >= 3.5) for L in wt],
+    'wx': [kw(lambda w, i=i: bool(SPECIAL[i](w))) for i in wx],
+    'gc': [k_cc(cc) for cc in gc], 'gl': [k_L(L) for L in gl], 'gcl': [k_ccL((cc, L)) for cc, L in gcl], 'st': [k_st(k) for k, lab in st],
+}
+specs['k'] = K
+for name_, xs in [('gc', gc), ('st', [k for k, _ in st])]:
+    print(f'  known cities, {name_}:', ', '.join(f'{x} {n}' for x, n in sorted(zip(xs, K[name_]), key=lambda t: t[1])[:12]), '...',
+          ', '.join(f'{x} {n}' for x, n in sorted(zip(xs, K[name_]), key=lambda t: t[1])[-6:]))
 json.dump(specs, open(f'{out}/specs.json', 'w'), separators=(',', ':'))
 
 # ---------- tier report ----------

@@ -7,19 +7,26 @@ A category keeps going around the circle, so the more answers your group can thi
 - play gets back to the first player who popped in it (that player starts the next category), or
 - everyone has had their set number of turns in it (6 by default).
 
-Rarer answers score more points: Common 10, Decent 30, Rare 60, Very rare 85, One of a kind 100. Points add up to extra hearts.
+Rarer answers score more points, and each rarity has its own color: Common 10 (cream), Decent 30 (green), Rare 60 (blue), Very rare 85 (purple) and One of a kind 100 (gold on black). Points add up to extra hearts.
 
 ## Playing
 
 1. One person opens the game link, types a name and presses Create a room.
 2. Everyone else opens the same link, types the four-letter room code and presses Join.
-3. The host picks the settings and presses Start: hearts, points for a new heart, time per turn (5 to 30 seconds), turns each before a new category, and which kinds of prompts to use. "Harder twists" is off by default; it adds letter rules like "Name a fruit that starts with P", word puzzles and niche topics.
+3. The host picks the settings and presses Start: hearts, points for a new heart, time per turn (5 to 30 seconds), turns each before a new category, and which kinds of prompts to use.
+
+Two kinds of prompts are off by default:
+
+- "Harder twists" adds letter rules like "Name a fruit that starts with P", word patterns like "Word that starts with T and ends with Y", and niche topics. The game only keeps ones where most players can still name several answers, so they stay about equally hard.
+- "Expert" holds the rest: word puzzles like "Word of 4+ letters using only the letters in CREATURES", and prompts like "City in Zambia" that few people can answer more than once.
+
+You can type your next answer while others play. Press Enter or Ready, and it goes in the moment the balloon reaches you. If someone else says it first, the game tells you to think of another.
 
 Each player uses their own device. Nobody needs an account. You can also practice alone against bots.
 
 ## Answers that aren't on the lists
 
-The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 31,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and about 62,000 answers in 275 categories. The big categories come from Wikidata: about 4,000 movies, 3,600 TV shows, 2,900 video games, every Pokémon, and thousands of singers, bands, actors and athletes. Some categories combine others, like "Name an animal", "Name a food" or "Name a famous person". With the default settings there are about 640 broad prompts; "Harder twists" adds about 5,000 more. The game remembers which prompts each device has seen recently and avoids repeating them.
+The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 31,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and about 62,000 answers in 275 categories. The big categories come from Wikidata: about 4,000 movies, 3,600 TV shows, 2,900 video games, every Pokémon, and thousands of singers, bands, actors and athletes. Some categories combine others, like "Name an animal", "Name a food" or "Name a famous person". With the default settings there are about 650 broad prompts. "Harder twists" adds about 2,500 more, and "Expert" another 2,500. The game remembers which prompts each device has seen recently and avoids repeating them.
 
 If someone types an answer that isn't on a list but might still be right, the other players can vote on it. The timer pauses for up to 12 seconds. A majority yes counts the answer as Decent (+30). A tie, or no votes, means it doesn't count. The host can turn voting off in the lobby. On each turn, a player can send at most two answers to a vote.
 
@@ -60,7 +67,7 @@ python3 tools/fetch_lists.py raw
 python3 tools/build_data.py raw tools/classic_base.js tools/classic_extra.txt data
 ```
 
-Hand-made categories live in `tools/classic_extra.txt`; the top of that file explains the format.
+Hand-made categories live in `tools/classic_extra.txt`; the top of that file explains the format. The build also counts how many well-known answers each word and city prompt has (common words, and cities that are very big or often mentioned in English). The game uses those counts to sort prompts into "Harder twists" and "Expert".
 
 ## Where the answers come from
 
