@@ -9,6 +9,7 @@ Sources (downloaded into raw_dir, each in its own folder):
   geonames/cities15000.zip      GeoNames cities (CC BY 4.0)
   geonames/countryInfo.txt      GeoNames countries (CC BY 4.0)
   ssa/baby-names.csv            US Social Security baby names, top 1000 per year 1880-2008 (public domain)
+  wikidata/*.json               movies, shows, games, music, people and characters (Wikidata, CC0; tools/fetch_lists.py)
 """
 import sys, os, re, json, gzip, math, random, zipfile, csv, unicodedata, collections
 import msgpack
@@ -66,14 +67,84 @@ cur = None
 for line in open(extra_txt, encoding='utf-8'):
     line = line.rstrip('\n')
     if line.startswith('## '):
-        q, _, fl = line[3:].partition('|')
-        cur = {'q': q.strip(), 'f': fl.strip(), 't': ['', '', '']}; cats.append(cur)
+        q, *parts = [x.strip() for x in line[3:].split('|')]
+        cur = {'q': q, 'f': '', 't': ['', '', ''], 'wd': [], 'of': []}; cats.append(cur)
+        for part in parts:
+            if part.startswith('wd:'): cur['wd'] = [x.strip() for x in part[3:].split(',') if x.strip()]
+            elif part.startswith('of:'): cur['of'] = [x.strip() for x in part[3:].split(';') if x.strip()]
+            else: cur['f'] = ''.join(x.strip() for x in part.split(','))
     elif cur and re.match(r'^[cur]:', line):
         cur['t']['cur'.index(line[0])] += ',' + line[2:]
 print('classic categories total', len(cats))
+
+# Niche categories only show up with "Harder twists" on; some lists only feed bigger categories.
+HARD_Q = {'Name a Greek letter', 'Name a NATO phonetic alphabet word', 'Name a Shakespeare play', 'Name a Roman emperor', 'Name a constellation',
+          'Name a phobia', 'Name a type of cloud', 'Name a cut of meat', 'Name a cooking method', 'Name a fabric', 'Name a type of rock',
+          'Name a philosopher', 'Name an English or British monarch', 'Name a Norse or Egyptian god', 'Name a Greek hero or monster',
+          'Name a medieval weapon or piece of armor', 'Name a famous explorer', 'Name a classical composer', 'Name a word for a group of animals',
+          'Name a landlocked country', 'Name a U.S. national park', 'Name a lake', 'Name a desert', 'Name a math term', 'Name a punctuation mark',
+          'Name a landform', 'Name a shark', 'Name a snake', 'Name a cat breed', 'Name an Indian dish', 'Name a U.S. state capital',
+          'Name a computer term', 'Name a programming language'}
+UNION_ONLY = {'Name a social media app or website'}
+WD_MERGE = {'Name a video game': ['games'], 'Name a Pokémon': ['pokemon']}
+for c in cats:
+    c.setdefault('wd', []); c.setdefault('of', [])
+    if c['q'] in HARD_Q: c['f'] += 'h'
+    if c['q'] in UNION_ONLY: c['f'] += 'z'
+    if c['q'] in WD_MERGE: c['wd'] = WD_MERGE[c['q']]; c['f'] += 'b'
+missing = (HARD_Q | UNION_ONLY | set(WD_MERGE)) - {c['q'] for c in cats}
+assert not missing, missing
+
+# ---------- Wikidata lists ----------
+WD_BLOCK = {'sex', 'sexy', 'porn', 'porno', 'fuck', 'fucking', 'shit', 'cunt', 'nigger', 'nigga', 'fag', 'faggot', 'slut', 'whore', 'bitch',
+            'bitches', 'cock', 'dick', 'pussy', 'penis', 'vagina', 'anal', 'orgasm', 'nude', 'naked', 'rape', 'hitler', 'nazi', 'erotic', 'hentai', 'xxx'}
+def pokeapi_rows():
+    """All Pokémon species from PokéAPI's tables; older generations count as more familiar."""
+    gen = {r['id']: int(r['generation_id']) for r in csv.DictReader(open(f'{raw}/pokeapi/pokemon_species.csv', encoding='utf-8'))}
+    out = {}
+    for r in csv.DictReader(open(f'{raw}/pokeapi/pokemon_species_names.csv', encoding='utf-8')):
+        if r['local_language_id'] != '9': continue
+        g = gen.get(r['pokemon_species_id'], 9)
+        out['pk' + r['pokemon_species_id']] = {'label': r['name'], 'sl': [0, 120, 70, 50, 40, 30, 26, 24, 22, 20][min(g, 9)], 'alt': [], 'mk': ''}
+    return out
+def wd_items(names, known, cap=4000):
+    """Items from downloaded Wikidata lists, most covered first; skips anything already in `known` (keys)."""
+    rows = {}
+    for n in names:
+        if n == 'pokemon' and os.path.exists(f'{raw}/pokeapi/pokemon_species_names.csv'):
+            rows.update(pokeapi_rows()); continue
+        path = f'{raw}/wikidata/{n}.json'
+        if not os.path.exists(path): print('  missing', path); continue
+        for qid, e in json.load(open(path, encoding='utf-8')).items():
+            if qid not in rows or e['sl'] > rows[qid]['sl']: rows[qid] = e
+    out = []
+    for e in sorted(rows.values(), key=lambda e: -e['sl']):
+        if len(out) >= cap: break
+        lab = re.sub(r'\s*\([^)]*\)$', '', e['label']).strip()
+        if not lab or len(lab) > 45 or re.fullmatch(r'Q\d+', lab) or not key(lab) or not re.search(r'[A-Za-z]', lab): continue
+        if set(norm(lab).split()) & WD_BLOCK: continue
+        al = [lab]
+        if e.get('mk') and norm(lab).startswith(norm(e['mk']) + ' '): al.append(lab[len(e['mk']):].strip())
+        m = re.match(r'(.+) (II|III|IV|2|3|4)$', lab)
+        if m: al.append(m.group(1) + ' ' + {'II': '2', 'III': '3', 'IV': '4', '2': 'II', '3': 'III', '4': 'IV'}[m.group(2)])
+        if ':' in lab:
+            tail = lab.split(':', 1)[1].strip()
+            if len(tail.split()) >= 2 or len(tail) >= 6: al.append(tail)
+        for a in e.get('alt', []):
+            a = re.sub(r'\s*\([^)]*\)$', '', a).strip()
+            if 2 <= len(a) <= 40 and key(a) and re.search(r'[A-Za-z]', a) and not (set(norm(a).split()) & WD_BLOCK): al.append(a)
+        keys, al2 = set(), []
+        for a in al:
+            k = key(a)
+            if k and k not in keys: keys.add(k); al2.append(a.replace('/', ' ').replace('|', ' ').replace(',', ' '))
+        if keys & known: continue
+        known |= keys
+        z = round(min(6.5, 1.0 + 1.8 * math.log10(e['sl'] + 1)), 2)
+        out.append(f'{"/".join(al2)}|{z}|{0 if e["sl"] >= 150 else 1}')
+    return out
 ROMAN = re.compile(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi)$')
 NOT_SURNAME = {'brothers', 'sisters', 'jr', 'sr', 'the', 'great', 'younger', 'elder', 'of', 'and', 'man', 'woman', 'king', 'queen'}
-def add_surnames(items):
+def add_surnames(items, n_hand=None):
     parsed = [it.split('|') for it in items]
     have = collections.Counter()
     for names, z, t in parsed:
@@ -88,11 +159,24 @@ def add_surnames(items):
         al = names.split('/')
         keys = {key(a) for a in al}
         for sn, who in owner.items():
-            if who == {n} and sn not in keys and have[sn] == 0: al.append(sn); keys.add(sn)
+            # a shared surname goes to the first (most famous) hand-listed owner, e.g. "Curry" -> Stephen Curry
+            mine = who == {n} or (n_hand is not None and n == min(who) and n < n_hand and sum(1 for w in who if w < n_hand) == 1)
+            if mine and sn not in keys and have[sn] == 0: al.append(sn); keys.add(sn)
         out.append(f'{"/".join(al)}|{z}|{t}')
     return out
-classic = []
+# a union may reuse the prompt of a hand list (e.g. "Name an animal"): the hand list becomes its first part
 for c in cats:
+    if not c['of']: continue
+    old = [d for d in cats if d is not c and d['q'] == c['q']]
+    for d in old: d['q'] += ' (hand list)'; d['f'] += 'z'; c['of'].insert(0, d['q'])
+classic = []
+by_q = {c['q']: i for i, c in enumerate(cats)}
+assert len(by_q) == len(cats), [q for q, n in collections.Counter(c['q'] for c in cats).items() if n > 1]
+for c in cats:
+    if c['of']:
+        miss = [q for q in c['of'] if q not in by_q]
+        assert not miss, (c['q'], miss)
+        classic.append({'q': c['q'], 'f': c['f'] + 'u', 'of': [by_q[q] for q in c['of']]}); continue
     items, seen = [], set()
     for t, csvs in enumerate(c['t']):
         for e in csvs.split(','):
@@ -103,10 +187,18 @@ for c in cats:
             seen.add(key(al[0]))
             z = max(phrase_zipf(a) for a in al)
             items.append(f'{"/".join(al)}|{z}|{t}')
-    if c['f'] == 'p': items = add_surnames(items)
+    n_hand = None
+    if c['wd']:
+        # hand lists are written most common first: rank them by tier and position, above or among the Wikidata items
+        top = {0: 6.5, 1: 5.0, 2: 4.0}
+        items = [f'{it.rsplit("|", 2)[0]}|{round(top[int(it.rsplit("|", 1)[1])] - 0.002 * i, 3)}|{it.rsplit("|", 1)[1]}' for i, it in enumerate(items)]
+        known = {key(a) for it in items for a in it.split('|')[0].split('/')}
+        n_hand = len(items); items += wd_items(c['wd'], known, 1200 if 'z' in c['f'] else 4000)
+        print(f'  {c["q"]}: {n_hand} hand + {len(items) - n_hand} from Wikidata')
+    if 'p' in c['f']: items = add_surnames(items, n_hand)
     classic.append({'q': c['q'], 'f': c['f'], 'it': items})
-json.dump(classic, open(f'{out}/classic.json', 'w'), separators=(',', ':'))
-print('classic items', sum(len(c['it']) for c in classic))
+json.dump(classic, open(f'{out}/classic.json', 'w'), separators=(',', ':'), ensure_ascii=False)
+print('classic items', sum(len(c.get('it', [])) for c in classic), 'unions', sum(1 for c in classic if 'of' in c))
 
 # ---------- rhymes ----------
 pron = {}
@@ -178,6 +270,19 @@ for h in hidden:
     if 25 <= n <= 4000 and c >= 8 and h not in wc: wc.append(h)
 wc = sorted(set(wc))
 print('word specs: prefixes', len(wp), 'suffixes', len(ws_), 'contains', len(wc))
+COMMON = [w for w in WORDS if WZ[w] >= 3.3]
+def easy_words(specs, test, need=45):
+    out_ = []
+    for x in specs:
+        n_ = sum(1 for w in COMMON if test(w, x))
+        if n_ >= need: out_.append(x)
+    return out_
+wpe = easy_words(wp, lambda w, x: w.startswith(x) and w != x)
+# endings people recognise as word parts; "contains" only for hidden real words like CAT or SUN
+NICE_END = set('ing ly ness ful less tion able er est ish ous ment ity ize ology ship hood ist ism ward ock ack ight ake all ell ill ow own ank ink ump ash ain ear ound oon ook ick ag ap at ay ie ies ic al ary ory ive ant ent ance ence age ure ite ine ade ide ose on en an ar or le ey dom ster ling ette ify ily ally ious ical ed y es ers ings'.split())
+wse = easy_words([x for x in ws_ if x in NICE_END], lambda w, x: w.endswith(x) and w != x)
+wce = easy_words([x for x in wc if x in WSET], lambda w, x: x in w and w != x, 25)
+print('easy word prompts: prefixes', len(wpe), 'suffixes', len(wse), 'contains', len(wce))
 
 wl = []
 for n in range(4, 9):
@@ -263,7 +368,7 @@ for line in open(f'{raw}/geonames/countryInfo.txt', encoding='utf-8'):
     if line.startswith('#'): continue
     p = line.rstrip('\n').split('\t')
     ci[p[0]] = {'name': p[4], 'cap': p[5], 'pop': int(p[7] or 0), 'cont': p[8], 'nb': [x for x in p[17].split(',') if x] if len(p) > 17 else []}
-country_cat = next(c for c in classic if c['q'] == 'Name a country')
+country_cat = next(c for c in classic if c['q'] == 'Name a country')  # plain hand list
 MANUAL = {'united states': 'US', 'united kingdom': 'GB', 'czech republic': 'CZ', 'congo': 'CG', 'democratic republic of the congo': 'CD', 'ivory coast': 'CI', 'east timor': 'TL', 'vatican city': 'VA', 'eswatini': 'SZ', 'cape verde': 'CV', 'myanmar': 'MM', 'micronesia': 'FM', 'north macedonia': 'MK', 'south korea': 'KR', 'north korea': 'KP', 'netherlands': 'NL', 'kosovo': 'XK', 'sao tome and principe': 'ST', 'saint kitts and nevis': 'KN', 'saint lucia': 'LC', 'saint vincent and the grenadines': 'VC', 'bosnia and herzegovina': 'BA', 'trinidad and tobago': 'TT', 'antigua and barbuda': 'AG', 'gambia': 'GM', 'bahamas': 'BS', 'turkey': 'TR', 'palestine': 'PS'}
 geo_by_key = {key(v['name']): cc for cc, v in ci.items()}
 countries, unmatched = [], []
@@ -352,6 +457,12 @@ print('state/province prompts', len(st))
 big = [c for c in cl if c[3] >= 50000]
 by_cc = collections.Counter(c[2] for c in big)
 gc = sorted(cc for cc, n in by_cc.items() if n >= 15)
+by_cc100 = collections.Counter(c[2] for c in cl if c[3] >= 100000)
+# countries whose cities most players can name; the rest are "harder"
+WELL_KNOWN = {'US', 'CA', 'MX', 'BR', 'AR', 'CO', 'CL', 'PE', 'GB', 'IE', 'FR', 'DE', 'IT', 'ES', 'PT', 'NL', 'BE', 'CH', 'AT', 'SE', 'NO',
+              'PL', 'GR', 'TR', 'RU', 'UA', 'CN', 'JP', 'KR', 'IN', 'PH', 'TH', 'VN', 'ID', 'AU', 'NZ', 'ZA', 'EG', 'NG', 'PK'}
+gce = sorted(cc for cc in gc if cc in WELL_KNOWN)
+print('easy city-in-country prompts', len(gce), gce)
 first = lambda s: key(s)[:1]
 gl = sorted(L for L, n in collections.Counter(first(c[0]) for c in big).items() if n >= 30 and L.isalpha())
 gcl = []
@@ -389,7 +500,7 @@ print('names', len(nm), 'girl letters', len(nf), 'girl endings', len(nfe), 'boy 
 THE = {'US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CG', 'CF', 'DO', 'CZ', 'BS', 'GM', 'MV', 'VA', 'SB', 'MH', 'KM', 'SC'}
 ccn = {cc: (('the ' if cc in THE else '') + ci[cc]['name']) for cc in set(gc) | ccs if cc in ci}
 gb = sorted(c[0] for c in countries if len([x for x in c[3] if x in ccs]) >= 4)
-specs = {'wp': wp, 'ws': ws_, 'wc': wc, 'wx': wx, 'gc': gc, 'gl': gl, 'gcl': gcl, 'gb': gb,
+specs = {'wp': wp, 'ws': ws_, 'wc': wc, 'wpe': wpe, 'wse': wse, 'wce': wce, 'gce': gce, 'wx': wx, 'gc': gc, 'gl': gl, 'gcl': gcl, 'gb': gb,
          'nf': nf, 'nm': nmm, 'nfe': nfe, 'nme': nme, 'ccn': ccn, 'wl': wl, 'wb': wb, 'nw': nw, 'wm': wlet, 'wd': wd, 'wt': wt, 'st': st}
 json.dump(specs, open(f'{out}/specs.json', 'w'), separators=(',', ':'))
 
@@ -407,6 +518,6 @@ for s in ['ily', 'ology', 'ness']: print('  ends', s, wtier([w for w in WORDS if
 for s in ['qu', 'sc']: print('  starts', s, wtier([w for w in WORDS if w.startswith(s)]))
 print('  rhymes', rhymes[0][0], wtier(rhymes[0][1]))
 print('  cities IT', dict(sorted(tiers([c[3] for c in cl if c[2] == 'IT']).items())))
-an = next(c for c in classic if c['q'] == 'Name an animal')
+an = next(c for c in classic if c['q'] == 'Name an animal (hand list)')
 print('  animals', dict(sorted(tiers([10 ** float(i.split('|')[1]) for i in an['it']]).items())))
 for f in os.listdir(out): print(f'  {f}: {os.path.getsize(os.path.join(out, f)) / 1024:.0f} KB')

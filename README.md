@@ -1,6 +1,11 @@
 # Pass the Pop
 
-A party word game for a group of friends, played in any web browser. Everyone sees the same prompt, like "Capital city that starts with B" or "Word that ends with -ILY". Whoever holds the balloon types an answer that fits, and the balloon moves to the next player. It pops on a hidden timer. If it pops while you're holding it, you lose a heart. The last player with hearts left wins.
+A party word game for a group of friends, played in any web browser. Everyone sees the same category, like "Name a movie", "City in Italy" or "Name a Pokémon". Whoever holds the balloon has a few seconds to type an answer that fits, and then the balloon moves to the next player with a fresh timer. If the time runs out while you're holding it, the balloon pops and you lose a heart. The last player with hearts left wins.
+
+A category keeps going around the circle, so the more answers your group can think of, the longer it lasts. It changes when:
+
+- play gets back to the first player who popped in it (that player starts the next category), or
+- everyone has had their set number of turns in it (6 by default).
 
 Rarer answers score more points: Common 10, Decent 30, Rare 60, Very rare 85, One of a kind 100. Points add up to extra hearts.
 
@@ -8,15 +13,15 @@ Rarer answers score more points: Common 10, Decent 30, Rare 60, Very rare 85, On
 
 1. One person opens the game link, types a name and presses Create a room.
 2. Everyone else opens the same link, types the four-letter room code and presses Join.
-3. The host picks the settings and presses Start.
+3. The host picks the settings and presses Start: hearts, points for a new heart, time per turn (5 to 30 seconds), turns each before a new category, and which kinds of prompts to use. "Harder twists" is off by default; it adds letter rules like "Name a fruit that starts with P", word puzzles and niche topics.
 
 Each player uses their own device. Nobody needs an account. You can also practice alone against bots.
 
 ## Answers that aren't on the lists
 
-The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 31,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and 215 hand-made categories with about 22,000 answers. Altogether there are about 5,500 different prompts, including cities by U.S. state or Canadian province and letter puzzles like "Word of 4+ letters using only the letters in CREATURES". The game remembers which prompts each device has seen recently and avoids repeating them.
+The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 31,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and about 62,000 answers in 275 categories. The big categories come from Wikidata: about 4,000 movies, 3,600 TV shows, 2,900 video games, every Pokémon, and thousands of singers, bands, actors and athletes. Some categories combine others, like "Name an animal", "Name a food" or "Name a famous person". With the default settings there are about 640 broad prompts; "Harder twists" adds about 5,000 more. The game remembers which prompts each device has seen recently and avoids repeating them.
 
-If someone types an answer that isn't on a list but might still be right, the other players can vote on it. The fuse pauses for up to 12 seconds. A majority yes counts the answer as Decent (+30). A tie, or no votes, means it doesn't count. The host can turn voting off in the lobby. On each turn, a player can send at most two answers to a vote.
+If someone types an answer that isn't on a list but might still be right, the other players can vote on it. The timer pauses for up to 12 seconds. A majority yes counts the answer as Decent (+30). A tie, or no votes, means it doesn't count. The host can turn voting off in the lobby. On each turn, a player can send at most two answers to a vote.
 
 When the game is opened inside Claude, Claude can judge these answers instead. Everywhere else, the group vote does the job.
 
@@ -48,11 +53,14 @@ Run `python3 -m http.server` in this folder and open `http://localhost:8000`. Wi
 
 ## Rebuilding the word lists
 
-`tools/build_data.py` builds `data/` from the source downloads, which are kept in `raw/` and aren't included here:
+`tools/build_data.py` builds `data/` from the source downloads, which are kept in `raw/` and aren't included here. `tools/fetch_lists.py` downloads the Wikidata and PokéAPI lists into `raw/`:
 
 ```
+python3 tools/fetch_lists.py raw
 python3 tools/build_data.py raw tools/classic_base.js tools/classic_extra.txt data
 ```
+
+Hand-made categories live in `tools/classic_extra.txt`; the top of that file explains the format.
 
 ## Where the answers come from
 
@@ -61,3 +69,6 @@ python3 tools/build_data.py raw tools/classic_base.js tools/classic_extra.txt da
 - Rhymes: the CMU Pronouncing Dictionary, BSD-style license.
 - Countries, capitals and cities: [GeoNames](https://www.geonames.org/), CC BY 4.0.
 - First names: US Social Security Administration baby-name data, public domain.
+- Movies, TV shows, video games, songs, books, car models, music, actors, athletes and comic characters: [Wikidata](https://www.wikidata.org/), CC0. Familiarity comes from how many Wikipedia languages cover each one.
+- Pokémon names: [PokéAPI](https://pokeapi.co/).
+- Category ideas: the breadth of prompts was modeled on broad daily trivia games, and the prompts and answer lists were written for this game.

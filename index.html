@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pass the Pop</title>
-<meta name="claude:search" content="A multiplayer word party game for friends. Players sit in a circle around a balloon that inflates on a hidden timer, and whoever holds it must type an answer that fits the prompt to pass it on before it pops. Thousands of prompts: classic categories, letter twists, word play like words ending in -ily or rhymes, cities, countries and baby names. Rarer answers score more points toward extra hearts, Claude or a quick group vote can judge answers that aren't on the lists, and the last player with hearts wins. Plays in any browser.">
+<meta name="claude:search" content="A multiplayer word party game for friends. Players sit in a circle and pass a balloon: whoever holds it has a few seconds to type an answer that fits the category, or it pops. Each category keeps going around the circle until someone pops and play comes back to them, or everyone has had their turns. Thousands of broad prompts: movies, TV shows, video games, singers, athletes, animals, foods, Pokémon, cities, countries, names and word play. Rarer answers score more points toward extra hearts, Claude or a quick group vote can judge answers that aren't on the lists, and the last player with hearts wins. Plays in any browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -123,6 +123,15 @@ details.credits p{margin:6px 0 0}
 .shake{animation:wig .35s}
 @keyframes wig{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 .turn{font-size:21px;font-weight:700;line-height:1.2;margin:0 0 10px}
+.tbar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.tbar b{position:relative;flex:1;height:18px;border:2.5px solid var(--line);border-radius:999px;background:var(--soft);overflow:hidden}
+.tbar i{position:absolute;inset:0 auto 0 0;width:100%;background:var(--blue);border-radius:999px}
+.tbar.low i{background:var(--red)}
+.tbar span{min-width:4.2em;text-align:right;font:800 17px/1 "Baloo 2",sans-serif}
+.tbar.low span{color:var(--red)}
+.tbar.paused i{opacity:.45}
+.bsec{position:absolute;left:50%;top:36%;transform:translate(-50%,-50%);font:800 clamp(18px,4.5vw,30px)/1 "Baloo 2",sans-serif;color:#fff;-webkit-text-stroke:1.5px var(--line);paint-order:stroke fill;pointer-events:none}
+.lap{margin-top:6px;font-weight:800}
 .fb{min-height:1.5em;margin:8px 0 0;font-weight:800;color:var(--blue)}
 .fb.bad{color:var(--red)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;max-height:320px;overflow:auto;padding:2px}
@@ -159,7 +168,7 @@ details.credits p{margin:6px 0 0}
   <div class="hero">
     <svg viewBox="0 0 100 140" aria-hidden="true"><use href="#bl"/></svg>
     <h1>Pass the Pop</h1>
-    <p>Everyone gets the same prompt. Whoever holds the balloon types an answer that fits, and it passes to the next player. It pops on a hidden timer and the holder loses a heart. Rarer answers score more points, and enough points win a heart back. Last one with hearts wins.</p>
+    <p>Everyone gets the same category. Whoever holds the balloon has a few seconds to type an answer that fits, then it passes on with a fresh timer. Run out of time and it pops: you lose a heart. The category goes around until play gets back to whoever popped, then a new one starts. Rarer answers score more points, and enough points win a heart back. Last one with hearts wins.</p>
   </div>
   <div class="card form">
     <label for="nameIn">Your name</label>
@@ -173,8 +182,8 @@ details.credits p{margin:6px 0 0}
     <p id="homeMsg" aria-live="polite"></p>
     <details class="credits">
       <summary>Where the answers come from</summary>
-      <p>Rarity is based on how often a word shows up in everyday English, how big a city is, or how often a baby name has been given. Answers that Claude approves are rated by Claude, and answers your group votes in score 30.</p>
-      <p>Word frequencies: wordfreq by Robyn Speer (CC BY-SA 4.0). Dictionary: ENABLE word list (public domain). Rhymes: CMU Pronouncing Dictionary. Cities and countries: GeoNames (CC BY 4.0). First names: US Social Security baby name records.</p>
+      <p>Rarity is based on how often a word shows up in everyday English, how many Wikipedia languages cover a movie, show, game or person, how big a city is, or how often a baby name has been given. Answers that Claude approves are rated by Claude, and answers your group votes in score 30.</p>
+      <p>Word frequencies: wordfreq by Robyn Speer (CC BY-SA 4.0). Dictionary: ENABLE word list (public domain). Rhymes: CMU Pronouncing Dictionary. Movies, shows, games, music and people: Wikidata (CC0). Pokémon names: PokéAPI. Cities and countries: GeoNames (CC BY 4.0). First names: US Social Security baby name records.</p>
     </details>
   </div>
 </section>
@@ -192,11 +201,11 @@ details.credits p{margin:6px 0 0}
       <label>Most hearts you can hold<select id="maxSel"></select></label>
       <label>Points for a new heart<select id="ptsSel"><option value="100">100</option><option value="150">150 (quick)</option><option value="200">200</option><option value="300">300</option><option value="450">450</option><option value="600">600 (hard)</option><option value="1000">1000</option><option value="c">Custom…</option></select></label>
       <label id="ptsBox" hidden>Custom points<input id="ptsIn" type="number" min="20" max="5000" step="10" inputmode="numeric"></label>
-      <label>Fuse<select id="fuseSel"><option value="s">Short (8–20 s)</option><option value="n">Normal (10–30 s)</option><option value="l">Long (20–45 s)</option></select></label>
-      <label>Minimum time after a pass<select id="floorSel"><option value="0">None</option><option value="3">3 seconds</option><option value="5">5 seconds</option><option value="8">8 seconds</option></select></label>
+      <label>Time per turn<select id="turnSel"><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option><option value="15">15 seconds</option><option value="20">20 seconds</option><option value="30">30 seconds</option></select></label>
+      <label>Turns each before a new category<select id="capSel"><option value="3">3 turns</option><option value="4">4 turns</option><option value="5">5 turns</option><option value="6">6 turns</option><option value="8">8 turns</option><option value="10">10 turns</option></select></label>
       <fieldset class="fams wide"><legend>Prompt types</legend><div id="famBox" style="display:contents"></div></fieldset>
-      <label class="chk wide"><input type="checkbox" id="aiChk"><span>Claude judges answers that aren’t on our lists. The fuse pauses while it checks. <small id="aiNote"></small></span></label>
-      <label class="chk wide"><input type="checkbox" id="voteChk"><span>Everyone else votes on answers that aren’t on our lists. The fuse pauses for the vote, and answers voted in score 30. <small id="voteNote"></small></span></label>
+      <label class="chk wide"><input type="checkbox" id="aiChk"><span>Claude judges answers that aren’t on our lists. The timer pauses while it checks. <small id="aiNote"></small></span></label>
+      <label class="chk wide"><input type="checkbox" id="voteChk"><span>Everyone else votes on answers that aren’t on our lists. The timer pauses for the vote, and answers voted in score 30. <small id="voteNote"></small></span></label>
       <div class="row wide"><button id="addBot">Add bot</button><button id="rmBot">Remove bot</button></div>
     </div>
     <p class="note" id="setInfo"></p>
@@ -208,16 +217,17 @@ details.credits p{margin:6px 0 0}
 
 <section id="game" hidden>
   <div class="board">
-    <div class="card catBox"><p class="note" id="roundNo"></p><h2 id="catText"></h2></div>
+    <div class="card catBox"><p class="note" id="roundNo"></p><h2 id="catText"></h2><p class="note lap" id="lapMsg"></p></div>
     <div class="stageWrap">
       <div class="stage" id="stage">
-        <div class="balloon" id="balloon"><svg viewBox="0 0 100 140" aria-hidden="true"><use href="#bl"/></svg></div>
+        <div class="balloon" id="balloon"><svg viewBox="0 0 100 140" aria-hidden="true"><use href="#bl"/></svg><span class="bsec" id="bsec" aria-hidden="true"></span></div>
         <div class="burst" id="burst"><svg viewBox="-60 -60 120 120" aria-hidden="true"><g stroke="var(--line)" stroke-width="5" stroke-linecap="round"><path d="M0-56V-34M0 34V56M-56 0H-34M34 0H56M-40-40l14 14M26 26l14 14M40-40L26-26M-26 26l-14 14"/></g><path d="M0-30 9-11 30-12 15 3 22 24 0 13-22 24-15 3-30-12-9-11Z" fill="var(--red)" stroke="var(--line)" stroke-width="4" stroke-linejoin="round"/><text y="7" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="800" font-size="17" fill="#fff">POP!</text></svg></div>
         <div class="badge" id="chkBadge" hidden>Claude is checking…</div>
       </div>
     </div>
     <div class="card ansBox">
       <p class="turn" id="turnMsg"></p>
+      <div class="tbar" id="tbar" aria-hidden="true"><b><i></i></b><span id="tsec"></span></div>
       <form class="ans" id="ansForm">
         <input id="ansIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an answer" aria-label="Your answer" enterkeyhint="send" maxlength="60">
         <button class="primary" id="ansBtn">Pass</button>
@@ -259,8 +269,8 @@ const CTRL=/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g;
 const strip=s=>String(s||'').replace(CTRL,'');
 const clean=(s,n)=>String(s||'').replace(CTRL,'').replace(/\s+/g,' ').trim().slice(0,n||16);
 const TIERS=[{n:'Common',p:10},{n:'Decent',p:30},{n:'Rare',p:60},{n:'Very rare',p:85},{n:'One of a kind',p:100}];
-const FUSE={s:[8,20],n:[10,30],l:[20,45]}, FUSENAME={s:'short',n:'normal',l:'long'};
-const FAMS={c:{n:'Classic categories',w:3},l:{n:'Letter twists',w:2.2},w:{n:'Word play',w:3},g:{n:'Geography',w:1.6},n:{n:'First names',w:.8},o:{n:'Open-ended (needs Claude or votes)',w:1.4}};
+const FAMS={c:{n:'Classic categories',w:4},g:{n:'Geography',w:1.4},w:{n:'Word play',w:1.1},n:{n:'First names',w:.6},o:{n:'Open-ended (needs Claude or votes)',w:1.3},x:{n:'Harder twists (letters, word puzzles, niche topics)',w:1.6}};
+const REG={ME:{n:'the Middle East',cc:'AE BH EG IR IQ IL JO KW LB OM PS QA SA SY TR YE'},LA:{n:'Latin America or the Caribbean',cc:'MX BZ CR SV GT HN NI PA CU DO HT JM PR TT BS BB LC VC GD AG KN DM AW CW'}};
 const VOTE_MS=12000, NUMW={4:'Four',5:'Five',6:'Six',7:'Seven',8:'Eight'};
 const CONT={AF:'Africa',AS:'Asia',EU:'Europe',NA:'North America',SA:'South America',OC:'Oceania'};
 const COLORS=['#2457d6','#d9342b','#12924a','#8e44d6','#e07b10','#08879a','#c92a64','#7d5f28','#3d5a80','#9a7d00'];
@@ -329,7 +339,10 @@ async function loadData(){
   D.W=[]; D.WZ=new Map();
   for(const line of words.split('\n')){ if(!line) continue; const t=line.indexOf('\t'), z=+line.slice(0,t)/10; for(const w of line.slice(t+1).split(' ')){ D.W.push(w); D.WZ.set(w,z); } }
   D.rh=rhymes.split('\n').filter(Boolean).map(l=>{ const [s,ws]=l.split('\t'); return [s,ws.split(' ')]; });
-  D.cl=JSON.parse(classic).map(c=>({q:c.q,f:c.f,it:c.it.map(s=>{ const [a,z,t]=s.split('|'); return {a:a.split('/'),z:+z,t:+t}; })}));
+  D.cl=JSON.parse(classic).map(c=>({q:c.q,f:c.f||'',of:c.of,it:(c.it||[]).map(s=>{ const [a,z,t]=s.split('|'); return {a:a.split('/'),z:+z,t:+t}; })}));
+  const expand=(c,depth)=>{ if(!c.of||c.done||depth>3) return; c.done=1; const seen=new Set();
+    for(const j of c.of){ const d=D.cl[j]; expand(d,depth+1); for(const x of d.it){ const k=keyOf(x.a[0]); if(!seen.has(k)){ seen.add(k); c.it.push(x); } } } };
+  D.cl.forEach(c=>expand(c,0));
   D.co=countries.split('\n').filter(Boolean).map(l=>{ const [cc,a,cont,nb,z,t,cap,cz,ct]=l.split('|'); const al=a.split('/'); return {cc,a:al,k:al.map(keyOf),cont,nb:nb?nb.split(','):[],z:+z,t:+t,cap:cap?cap.split('/'):null,cz:+cz||0,ct:ct?+ct:2}; });
   D.ci=cities.split('\n').filter(Boolean).map(l=>{ const [n,al,cc,pop,adm]=l.split('|'); return {n,al:al?al.split('/'):[],cc,pop:+pop,adm:adm||''}; });
   D.nm=names.split('\n').filter(Boolean).map(l=>{ const [n,f,m]=l.split('|'); return {n,f:+f,m:+m}; });
@@ -339,43 +352,59 @@ async function loadData(){
 }
 function buildCatalog(){
   const sp=D.sp, G=(w,ids)=>({w,ids}), AZ='abcdefghijklmnopqrstuvwxyz';
-  const cl=[], op=[], tw={s:[],e:[],h:[]};
+  const cl=[], big=[], small=[], hardc=[], op=[], tw=[];
   D.cl.forEach((c,i)=>{
-    if(c.f==='o'){ op.push('o:'+i); return; }
-    cl.push('c:'+i);
-    if(c.f||c.q==='Name a country') return;
+    if(c.f.includes('z')) return; // only used inside bigger categories
+    if(c.f.includes('o')){ op.push('o:'+i); return; }
+    (c.f.includes('h')?hardc:c.it.length>=400?big:c.it.length<45?small:cl).push('c:'+i);
+    if(c.f.includes('p')||c.f.includes('b')||c.of||c.q==='Name a country') return;
     const keys=c.it.map(x=>x.a.map(keyOf)), N=keys.length, cnt=fn=>keys.filter(ks=>ks.some(fn)).length;
     for(const L of AZ){
-      const s=cnt(k=>k[0]===L); if(s>=8&&s<=.6*N) tw.s.push(`l:${i}:s:${L}`);
-      const e=cnt(k=>k.endsWith(L)); if(e>=8&&e<=.6*N) tw.e.push(`l:${i}:e:${L}`);
-      if('jkqvwxyz'.includes(L)){ const h=cnt(k=>k.includes(L)); if(h>=6&&h<=.6*N) tw.h.push(`l:${i}:h:${L}`); }
+      const s=cnt(k=>k[0]===L); if(s>=8&&s<=.6*N) tw.push(`l:${i}:s:${L}`);
+      const e=cnt(k=>k.endsWith(L)); if(e>=8&&e<=.6*N) tw.push(`l:${i}:e:${L}`);
+      if('jkqvwxyz'.includes(L)){ const h=cnt(k=>k.includes(L)); if(h>=6&&h<=.6*N) tw.push(`l:${i}:h:${L}`); }
     }
   });
-  const cs=[], ce=[], ccnt=fn=>D.co.filter(c=>c.k.some(fn)).length;
-  const caps=D.co.filter(c=>c.cap);
-  const cp=Object.keys(CONT).filter(k=>caps.filter(c=>c.cont===k).length>=8).map(k=>'g:cp:'+k);
-  const cps=[...AZ].filter(L=>caps.filter(c=>keyOf(c.cap[0])[0]===L).length>=5).map(L=>'g:cps:'+L);
-  const ch=[...'jkqvwxyz'].filter(L=>{ const n=ccnt(k=>k.includes(L)); return n>=4&&n<=.6*D.co.length; }).map(L=>'g:ch:'+L);
-  for(const L of AZ) if(ccnt(k=>k[0]===L)>=4) cs.push('g:cs:'+L);
-  for(const e of ['stan','ia','land','an','a','e','o','y','i','n','u']) if(ccnt(k=>k.endsWith(e))>=4) ce.push('g:ce:'+e);
+  const ccnt=fn=>D.co.filter(c=>c.k.some(fn)).length, caps=D.co.filter(c=>c.cap);
+  const hg=[];
+  for(const L of AZ){ if(ccnt(k=>k[0]===L)>=4) hg.push('g:cs:'+L); if(caps.filter(c=>keyOf(c.cap[0])[0]===L).length>=5) hg.push('g:cps:'+L); }
+  for(const e of ['stan','ia','land','an','a','e','o','y','i','n','u']) if(ccnt(k=>k.endsWith(e))>=4) hg.push('g:ce:'+e);
+  for(const L of 'jkqvwxyz'){ const n=ccnt(k=>k.includes(L)); if(n>=4&&n<=.6*D.co.length) hg.push('g:ch:'+L); }
+  const gce=new Set(sp.gce||[]);
+  hg.push(...sp.gb.map(c=>'g:nb:'+c),...sp.gc.filter(c=>!gce.has(c)).map(c=>'g:ci:'+c),...sp.gl.map(L=>'g:cl:'+L),...sp.gcl.map(([c,L])=>`g:cil:${c}:${L}`),...(sp.st||[]).map(([k])=>'g:st:'+k));
+  // continents with few countries run out of answers fast, so those prompts count as harder
+  const bigCont=Object.keys(CONT).filter(k=>D.co.filter(c=>c.cont===k).length>=30), smallCont=Object.keys(CONT).filter(k=>!bigCont.includes(k));
+  const cp=bigCont.map(k=>'g:cp:'+k);
+  hg.push(...smallCont.map(k=>'g:ct:'+k),...smallCont.filter(k=>caps.filter(c=>c.cont===k).length>=8).map(k=>'g:cp:'+k));
+  const rhE=[], rhH=[]; D.rh.forEach((r,i)=>(r[1].filter(w=>(D.WZ.get(w)||0)>=3.3).length>=25?rhE:rhH).push('w:r:'+i));
+  const easy=(all,e)=>{ const E=new Set(e||[]); return [all.filter(x=>E.has(x)),all.filter(x=>!E.has(x))]; };
+  const [wpE,wpH]=easy(sp.wp,sp.wpe), [wsE,wsH]=easy(sp.ws,sp.wse), [wcE,wcH]=easy(sp.wc,sp.wce);
+  const hw=[...wpH.map(s=>'w:p:'+s),...wsH.map(s=>'w:s:'+s),...wcH.map(s=>'w:c:'+s),...rhH,...sp.wx.filter(i=>WX[i]).map(i=>'w:x:'+i),
+    ...(sp.wl||[]).map(([n,x])=>`w:l:${n}:${x}`),...(sp.wb||[]).map(x=>'w:b:'+x),...(sp.wm||[]).map(x=>'w:m:'+x),...(sp.wd||[]).map(x=>'w:d:'+x),...(sp.wt||[]).map(x=>'w:t:'+x)];
+  const nl=sex=>{ const c={}; for(const x of D.nm) if(x[sex]>=100){ const L=x.n[0].toLowerCase(); c[L]=(c[L]||0)+1; } return L=>(c[L]||0)>=40; };
+  const fE=nl('f'), mE=nl('m');
+  const hn=[...sp.nf.filter(L=>!fE(L)).map(L=>'n:f:'+L),...sp.nm.filter(L=>!mE(L)).map(L=>'n:m:'+L),...sp.nfe.map(e=>'n:fe:'+e),...sp.nme.map(e=>'n:me:'+e),...((sp.nw||[]).length?['n:w']:[])];
   CAT={
-    c:[G(1,cl)], o:[G(1,op)],
-    l:[G(1,tw.s),G(.6,tw.e),G(.4,tw.h)],
-    w:[G(1,sp.wp.map(s=>'w:p:'+s)),G(1.2,sp.ws.map(s=>'w:s:'+s)),G(1,sp.wc.map(s=>'w:c:'+s)),G(1,D.rh.map((r,i)=>'w:r:'+i)),G(.9,sp.wx.filter(i=>WX[i]).map(i=>'w:x:'+i)),G(.9,(sp.wl||[]).map(([n,x])=>`w:l:${n}:${x}`)),G(.7,(sp.wb||[]).map(x=>'w:b:'+x)),G(.9,(sp.wm||[]).map(x=>'w:m:'+x)),G(.5,(sp.wd||[]).map(x=>'w:d:'+x)),G(.5,(sp.wt||[]).map(x=>'w:t:'+x))],
-    g:[G(.8,Object.keys(CONT).map(k=>'g:ct:'+k)),G(1,sp.gb.map(c=>'g:nb:'+c)),G(1,cs),G(.6,ce),G(1.4,sp.gc.map(c=>'g:ci:'+c)),G(.8,sp.gl.map(L=>'g:cl:'+L)),G(.8,sp.gcl.map(([c,L])=>`g:cil:${c}:${L}`)),G(.7,cp),G(.5,cps),G(.4,ch),G(1.3,(sp.st||[]).map(([k])=>'g:st:'+k))],
-    n:[G(1,sp.nf.map(L=>'n:f:'+L)),G(1,sp.nm.map(L=>'n:m:'+L)),G(.8,sp.nfe.map(e=>'n:fe:'+e)),G(.8,sp.nme.map(e=>'n:me:'+e)),G(.15,['n:u']),G(.3,(sp.nw||[]).length?['n:w']:[])],
+    c:[G(1,cl),G(1.3,big),G(.35,small)], o:[G(1,op)],
+    g:[G(.8,bigCont.map(k=>'g:ct:'+k)),G(1.6,[...gce].map(c=>'g:ci:'+c)),G(1.2,[...Object.keys(CONT),...Object.keys(REG)].map(k=>'g:cr:'+k)),G(.3,['g:any']),G(.6,cp)],
+    w:[G(1,wpE.map(s=>'w:p:'+s)),G(1,wsE.map(s=>'w:s:'+s)),G(.7,wcE.map(s=>'w:c:'+s)),G(1,rhE)],
+    n:[G(.7,['n:F','n:M']),G(1,[...sp.nf.filter(fE).map(L=>'n:f:'+L),...sp.nm.filter(mE).map(L=>'n:m:'+L)]),G(.2,['n:u'])],
+    x:[G(1.2,hardc),G(1,tw),G(1,hw),G(.8,hg),G(.4,hn)],
   };
+  D.hard=new Set(CAT.x.flatMap(g=>g.ids));
 }
+const famLabel=(id,p)=>(D.hard&&D.hard.has(id)?'Harder twist':(FAMS[p.fam]||FAMS.c).n.replace(/ \(.*\)/,''));
 const famCount=f=>CAT?CAT[f].reduce((s,g)=>s+g.ids.length,0):0;
 
 /* ---------- prompts: an id like "w:s:ily" turns into a question and a ranked answer list ---------- */
 function mk(id){
   const [f,a,b,c]=id.split(':');
   const p={id,fam:f,q:'',kind:'list',items:[],test:null,why:'',miss:'Not on our list.',rule:'',one:false,person:false,open:false};
-  const cItems=(i,fn)=>D.cl[i].it.flatMap(x=>{ const al=fn?x.a.filter(s=>fn(keyOf(s))):x.a; return al.length?[{d:titleCase(al[0]),a:al,s:x.z-1.5*x.t}]:[]; });
+  // in unions of several hand lists, word frequency matters more than each list's own common/uncommon/rare split
+  const cItems=(i,fn)=>{ const w=D.cl[i].of?.5:1.5; return D.cl[i].it.flatMap(x=>{ const al=fn?x.a.filter(s=>fn(keyOf(s))):x.a; return al.length?[{d:titleCase(al[0]),a:al,s:x.z-w*x.t}]:[]; }); };
   const starts=L=>k=>k.startsWith(L), ends=L=>k=>k.endsWith(L);
   if(f==='c'||f==='o'){
-    const C=D.cl[+a]; p.q=C.q; p.items=cItems(+a); p.person=C.f==='p'; p.open=f==='o';
+    const C=D.cl[+a]; p.q=C.q; p.items=cItems(+a); p.person=C.f.includes('p'); p.open=f==='o';
   } else if(f==='l'){
     const C=D.cl[+a], L=c, fn=b==='s'?starts(L):b==='e'?ends(L):k=>k.includes(L);
     p.q=C.q+(b==='s'?` that starts with {${U(L)}}`:b==='e'?` that ends with {${U(L)}}`:` with {${U(L)}} in it`);
@@ -439,6 +468,13 @@ function mk(id){
       p.miss='Not on our list of cities with 15,000+ people.';
       if(a==='st'){ const [cc,adm]=b.split('-'), lab=((D.sp.st||[]).find(x=>x[0]===b)||[b,b])[1]; p.q=`City or town in {${lab}}`; p.items=city(x=>x.cc===cc&&x.adm===adm,true); p.rule=`The answer must be a city or town in ${lab}.`; }
       else if(a==='ci'){ p.q=`City in {${ccName(b)}}`; p.items=city(x=>x.cc===b,true); p.rule=`The answer must be a city or town in ${ccName(b)}.`; }
+      else if(a==='cr'){
+        if(!D.ccCont){ D.ccCont=new Map(D.co.map(x=>[x.cc,x.cont])); }
+        const R=REG[b], set=R?new Set(R.cc.split(' ')):null, lab=R?R.n:CONT[b];
+        p.q=`City in {${lab}}`; p.items=city(x=>set?(set.has(x.cc)||(b==='LA'&&D.ccCont.get(x.cc)==='SA')):D.ccCont.get(x.cc)===b,true);
+        p.rule=`The answer must be a city or town in ${lab}.`;
+      }
+      else if(a==='any'){ p.q='Name a city anywhere in the world'; p.items=city(()=>true,true); p.rule='The answer must be a real city or town anywhere in the world.'; }
       else if(a==='cl'){ const fn=starts(b); p.q=`City that starts with {${U(b)}}`; p.items=city(x=>fn(keyOf(x.n)),true); p.test=fn; p.why=`That doesn’t start with ${U(b)}.`; p.rule=`The answer must be a real city or town anywhere in the world whose name starts with "${U(b)}".`; }
       else if(a==='cil'){ const fn=starts(c); p.q=`City in {${ccName(b)}} that starts with {${U(c)}}`; p.items=city(x=>x.cc===b&&fn(keyOf(x.n)),true); p.test=fn; p.why=`That doesn’t start with ${U(c)}.`; p.rule=`The answer must be a city or town in ${ccName(b)} whose name starts with "${U(c)}".`; }
     }
@@ -451,21 +487,22 @@ function mk(id){
     p.rule='The answer must be a first name that is also a regular English dictionary word, like Rose, Bill or Frank.';
   } else if(f==='n'){
     p.kind='name'; p.one=true; p.miss='Not on our list of names.';
-    const sex=a==='u'?'u':(a==='f'||a==='fe')?'f':'m', who=sex==='f'?'Girl’s':'Boy’s';
+    const sex=a==='u'?'u':(a==='f'||a==='fe'||a==='F')?'f':'m', who=sex==='f'?'Girl’s':'Boy’s';
     let fn=()=>true;
-    if(a==='f'||a==='m'){ fn=starts(b); p.q=`${who} name that starts with {${U(b)}}`; p.why=`That doesn’t start with ${U(b)}.`; }
+    if(a==='F'||a==='M') p.q=`Name a {${sex==='f'?'girl':'boy'}}’s first name`;
+    else if(a==='f'||a==='m'){ fn=starts(b); p.q=`${who} name that starts with {${U(b)}}`; p.why=`That doesn’t start with ${U(b)}.`; }
     else if(a==='fe'||a==='me'){ fn=ends(b); p.q=`${who} name that ends with {-${U(b)}}`; p.why=`That doesn’t end with -${U(b)}.`; }
     else p.q='First name used for both boys and girls';
     p.items=D.nm.filter(x=>{ if(!fn(x.n.toLowerCase())) return false; if(sex==='u'){ const lo=Math.min(x.f,x.m); return lo>=200&&lo/Math.max(x.f,x.m)>=.15; } return x[sex]>=1; })
       .map(x=>({d:x.n,a:[x.n],s:Math.log10(sex==='u'?x.f+x.m:x[sex])}));
     if(a!=='u') p.test=k=>/^[a-z]+$/.test(k)&&fn(k);
-    p.rule=a==='u'?'The answer must be a first name commonly given to both boys and girls.':`The answer must be a first name given to ${sex==='f'?'girls':'boys'}. ${plain(p.q)}.`;
+    p.rule=a==='u'?'The answer must be a first name commonly given to both boys and girls.':a==='F'||a==='M'?`The answer must be a first name given to ${sex==='f'?'girls':'boys'}.`:`The answer must be a first name given to ${sex==='f'?'girls':'boys'}. ${plain(p.q)}.`;
   }
   if(!p.q) throw new Error('unknown prompt '+id);
   return p;
 }
 function finish(p){
-  const it=p.items.sort((x,y)=>y.s-x.s), N=it.length, r=Math.sqrt(N);
+  const it=p.items.sort((x,y)=>y.s-x.s), N=it.length, r=Math.sqrt(N)*(N>400?Math.pow(N/400,.15):1); // big lists get wider tiers
   const cut=[Math.max(1,Math.min(.2*N,1.2*r)),Math.min(.45*N,3*r),Math.min(.7*N,7*r),Math.min(.9*N,15*r)];
   p.names=new Array(N); p.tier=new Array(N); p.map=new Map(); p.n=N;
   for(let i=0;i<N;i++){
@@ -490,7 +527,7 @@ function lookup(p,n){
   const tries=[n];
   if(p.person){ const w=n.split(' '); for(let s=1;s<w.length;s++) tries.push(w.slice(s).join(' ')); }
   for(const t of tries){ const k=t.replace(/ /g,''); for(const v of variants(k)){ const l=p.map.get(v); if(l) return l; } }
-  if(k0.length<5) return null;
+  if(k0.length<(p.keys.length>2000?7:5)) return null; // typo matching on huge lists finds the wrong person too easily
   let hit=null;
   for(const key of p.keys){
     if(key.length<4||Math.abs(key.length-k0.length)>1||!near(k0,key)) continue;
@@ -585,8 +622,9 @@ function mockSample(){
 let room=null, roomOk=false, roomMsg='Connecting to online play…', grp=null, peersList=[], myPeer=null;
 let SAMPLE=null, aiWarm=false, aiDenied=false;
 let isHost=false, solo=false, code='', S=null, H=null;
-let actN=0, pending=false, pendingAt=0, roundT0=now(), hostMissing=0, joinedAt=0, wasMyTurn=false;
-let seen={r:-1,hold:-1,ev:0,un:0,fb:0,ph:'',vote:0,voteAt:0}, myVote=0;
+let actN=0, pending=false, pendingAt=0, hostMissing=0, joinedAt=0, wasMyTurn=false;
+let seen={r:-1,hold:-1,ev:0,un:0,fb:0,ph:'',vote:0,voteAt:0,tk:0}, myVote=0;
+const clk={end:0,pz:null,sec:-1};
 let myName=''; try{ myName=localStorage.getItem('ptp-name')||''; }catch(e){}
 let seenHist=[]; try{ seenHist=JSON.parse(localStorage.getItem('ptp-seen')||'[]'); if(!Array.isArray(seenHist)) seenHist=[]; }catch(e){ seenHist=[]; }
 $('nameIn').value=myName;
@@ -647,8 +685,8 @@ function onPeers(list){
 
 /* ---------- host ---------- */
 function hostInit(){
-  H={hs:now(),bots:[],last:{},miss:{},evn:0,recent:new Set(),fuseEnd:0,nextAt:0,botAt:0,first:0,lobbyKey:'',uidx:new Set(),ukeys:new Set(),chk:null,chkN:{},cache:new Map(),best:null,vote:null,vid:0};
-  S={ph:'lobby',set:{h:2,mx:5,pt:300,f:'n',fl:8,fam:'clwgno',ai:SAMPLE?1:0,vote:1},pl:[],r:0,q:'',used:[],un:0,hold:0,ev:null,fb:null,win:-1,chk:null,vote:null,best:null};
+  H={hs:now(),bots:[],last:{},miss:{},evn:0,recent:new Set(),fuseEnd:0,nextAt:0,botAt:0,first:0,lobbyKey:'',uidx:new Set(),ukeys:new Set(),chk:null,chkN:{},cache:new Map(),best:null,vote:null,vid:0,turns:{},lap:null,after:null,tkN:0};
+  S={ph:'lobby',set:{h:2,mx:5,pt:300,tt:10,tc:6,fam:'cgwno',ai:SAMPLE?1:0,vote:1},pl:[],r:0,q:'',used:[],un:0,hold:0,ev:null,fb:null,win:-1,chk:null,vote:null,best:null,tk:null,tn:[],lap:-1,done:null};
 }
 let botN=0;
 function newBot(){ const taken=new Set(H.bots.map(b=>b.nm)); let nm; do{ nm='Bot '+BOTNAMES[botN++%BOTNAMES.length]; }while(taken.has(nm)&&taken.size<BOTNAMES.length); return {id:'b'+botN,nm,bot:1}; }
@@ -696,20 +734,39 @@ function pickPrompt(){
   try{ localStorage.setItem('ptp-seen',JSON.stringify(seenHist)); }catch(e){}
   return id;
 }
+/* A category: the balloon goes around with a fresh timer for every turn. It ends when play gets back to
+   the first player who popped, or when the next player has already had the set number of turns. */
 function newRound(holder){
   S.r++; S.q=pickPrompt(); S.used=[]; S.un=0; H.uidx=new Set(); H.ukeys=new Set(); H.chk=null; H.chkN={}; H.vote=null; S.vote=null;
-  S.hold=holder; S.ph='play'; S.fb=null; S.chk=null;
-  const [a,b]=FUSE[S.set.f]; H.fuseEnd=now()+rnd(a,b)*1000; H.botAt=0; push();
+  H.turns={}; H.lap=null; S.lap=-1; S.tn=S.pl.map(()=>0); S.tk=null;
+  S.hold=holder; S.ph='ready'; S.fb=null; S.chk=null; H.nextAt=now()+3000; H.botAt=0; push();
+}
+function setClock(ms){ H.fuseEnd=now()+ms; S.tk=[++H.tkN,ms]; }
+function startTurn(){ setClock(S.set.tt*1000); H.botAt=0; H.chkN={}; }
+function afterTurn(i){
+  H.turns[i]=(H.turns[i]||0)+1; S.tn=S.pl.map((q,j)=>H.turns[j]||0);
+  if(H.lap) H.lap.delete(i);
+  const nx=nextAlive(i);
+  const lapDone=!!H.lap&&![...H.lap].some(j=>S.pl[j]&&!S.pl[j].out);
+  return {nx,end:lapDone||(H.turns[nx]||0)>=S.set.tc,why:lapDone?'lap':'cap'};
+}
+function endCategory(a){ S.ph='done'; S.done={why:a.why,who:S.lap,tc:S.set.tc}; H.after=a; S.tk=null; H.nextAt=now()+1600; H.botAt=0; }
+function moveOn(a){
+  const nx=S.pl[a.nx]&&!S.pl[a.nx].out?a.nx:nextAlive(a.nx);
+  if(a.end){ S.done={why:a.why,who:S.lap,tc:S.set.tc}; return newRound(nx); }
+  S.hold=nx; S.ph='play'; startTurn(); push();
 }
 function boom(){
   const i=S.hold, p=S.pl[i]; p.h=Math.max(0,p.h-1); if(p.h===0) p.out=1;
-  S.ph='boom'; S.chk=null; H.chk=null; S.vote=null; H.vote=null; S.ev={k:'boom',who:i,n:++H.evn}; H.nextAt=now()+3000; H.botAt=0; push();
+  if(!H.lap){ H.lap=new Set(S.pl.map((q,j)=>j).filter(j=>j!==i&&!S.pl[j].out)); S.lap=i; }
+  H.after=afterTurn(i);
+  S.ph='boom'; S.chk=null; H.chk=null; S.vote=null; H.vote=null; S.tk=null; S.ev={k:'boom',who:i,n:++H.evn}; H.nextAt=now()+2500; H.botAt=0; push();
 }
 function gameOver(){ S.ph='over'; S.win=S.pl.findIndex(p=>!p.out); S.best=H.best; push(); }
 function submit(pid,text,n){
   const i=S.pl.findIndex(p=>p.id===pid);
   const fail=msg=>{ if(n){ S.fb={to:pid,n,msg}; push(); } return {ok:false,msg}; };
-  if(S.ph!=='play') return fail('Too late, it popped.');
+  if(S.ph!=='play') return fail(S.ph==='boom'?'Too late, it popped.':'Too late.');
   if(i!==S.hold) return fail('Not your turn.');
   if(S.chk||S.vote) return fail('Hang on, an answer is still being checked.');
   const p=P(S.q), j=judge(p,text,{idx:H.uidx,keys:H.ukeys});
@@ -731,8 +788,9 @@ function accept(i,name,tier,idx,keys){
   pl.p+=pts;
   while(pl.p>=S.set.pt&&pl.h<S.set.mx){ pl.h++; pl.p-=S.set.pt; S.ev={k:'gain',who:i,n:++H.evn}; }
   if(pl.h>=S.set.mx) pl.p=Math.min(pl.p,S.set.pt);
-  S.hold=nextAlive(i); H.botAt=0; S.fb=null; H.chkN={};
-  if(S.set.fl) H.fuseEnd=Math.max(H.fuseEnd,now()+S.set.fl*1000);
+  S.fb=null;
+  const a=afterTurn(i);
+  if(a.end) endCategory(a); else { S.hold=a.nx; startTurn(); }
   push();
   return {ok:true,name,tier};
 }
@@ -774,7 +832,7 @@ async function check(i,pid,text,n){
   let v=H.cache.get(ck);
   if(!v){ v=await askClaude(p,text); if(!v.err) H.cache.set(ck,v); }
   if(!S||!H||H.chk!==tok) return; // the round ended, the player left, or the host left meanwhile
-  H.chk=null; S.chk=null; H.fuseEnd=now()+tok.remain;
+  H.chk=null; S.chk=null; setClock(tok.remain);
   const no=msg=>{ S.fb={to:pid,n,msg}; push(); };
   if(v.err) return no(v.err==='not_granted'?'Claude checks are off. Pick something from our lists.':v.err==='rate_limited'?'Claude is busy right now. Try another answer.':'Claude couldn’t check that one. Try another.');
   if(!v.valid) return no('Claude says no'+(v.reason?': '+v.reason:'.'));
@@ -806,7 +864,7 @@ function castVote(peer,id,yes){
 }
 function endVote(cancel){
   const v=H.vote; if(!v) return;
-  H.vote=null; S.vote=null; H.fuseEnd=now()+v.remain;
+  H.vote=null; S.vote=null; setClock(v.remain);
   if(cancel){ push(); return; }
   const no=msg=>{ S.fb={to:v.pid,n:v.n,msg}; push(); };
   const y=v.yes.size, x=v.no.size;
@@ -830,19 +888,20 @@ function botAnswer(){
   if(!pool[t].length) t=order.find(x=>pool[x].length);
   return t===undefined?null:p.names[pickOne(pool[t])];
 }
-const botDelay=()=>Math.random()<.25?rnd(6000,15000):rnd(1500,5000);
+const botDelay=()=>{ const T=S.set.tt*1000; return Math.random()<.18?rnd(.6*T,1.25*T):rnd(Math.min(1200,.3*T),.6*T); };
 function hostTick(){
   if(!S) return;
   const t=now();
-  if(S.ph==='ready'&&t>=H.nextAt) return newRound(H.first);
+  if(S.ph==='ready'&&t>=H.nextAt){ S.ph='play'; S.done=null; startTurn(); push(); return; }
+  if(S.ph==='done'&&t>=H.nextAt){ const a=H.after; H.after=null; return moveOn(a); }
   if(S.ph==='play'&&H.vote&&t>=H.vote.end) endVote();
   if(S.ph==='play'&&!S.chk&&!S.vote){
     if(t>=H.fuseEnd) return boom();
     const hp=S.pl[S.hold];
     if(hp&&hp.bot){ if(!H.botAt) H.botAt=t+botDelay(); else if(t>=H.botAt){ H.botAt=0; const a=botAnswer(); if(a) submit(hp.id,a); else H.botAt=t+60000; } }
   }
-  if(S.ph==='boom'&&t>=H.nextAt){ if(alive().length<=1) gameOver(); else newRound(nextAlive(S.ev.who)); return; }
-  if(!solo&&(S.ph==='play'||S.ph==='ready')){
+  if(S.ph==='boom'&&t>=H.nextAt){ if(alive().length<=1) return gameOver(); const a=H.after; H.after=null; return moveOn(a); }
+  if(!solo&&S.ph!=='lobby'&&S.ph!=='over'){
     const here=new Set(peersList.map(p=>p.peer)); let changed=false;
     S.pl.forEach((p,i)=>{
       if(p.bot||p.out||p.id===myPeer) return;
@@ -850,7 +909,11 @@ function hostTick(){
       if(!H.miss[p.id]) H.miss[p.id]=t;
       if(t-H.miss[p.id]>8000){
         p.out=1; p.h=0; p.gone=1; changed=true;
-        if(S.hold===i){ if(H.chk&&H.chk.i===i){ H.fuseEnd=t+H.chk.remain; H.chk=null; S.chk=null; } if(H.vote&&H.vote.i===i) endVote(true); S.hold=nextAlive(i); H.botAt=0; }
+        if(S.hold===i){
+          if(H.chk&&H.chk.i===i){ H.chk=null; S.chk=null; } if(H.vote&&H.vote.i===i) endVote(true);
+          if(S.ph==='play'){ const a=afterTurn(i); if(a.end) endCategory(a); else { S.hold=a.nx; startTurn(); } } else if(S.ph==='ready') S.hold=nextAlive(i);
+          H.botAt=0;
+        }
       }
     });
     if(changed){ if(alive().length<=1) gameOver(); else push(); }
@@ -884,13 +947,14 @@ setInterval(tick,100);
 function apply(){
   if(!S){ render(); return; }
   const me=meId(), myIdx=S.pl.findIndex(p=>p.id===me);
-  if(S.r!==seen.r){ seen.r=S.r; roundT0=now(); seen.un=0; pending=false; $('ansIn').value=''; say(''); }
+  if(S.r!==seen.r){ seen.r=S.r; seen.un=0; pending=false; $('ansIn').value=''; say(''); }
   if(S.vote&&S.vote.id!==seen.vote){ seen.vote=S.vote.id; seen.voteAt=now(); if(S.vote.el.includes(me)) beep(660,.12,'triangle'); }
   if(S.hold!==seen.hold||S.ph!==seen.ph){
     pending=false;
     if(S.ph!=='play'||S.hold!==myIdx){ $('ansIn').value=''; say(''); }
   }
-  if(S.un>seen.un&&S.ph==='play'&&S.used.length){
+  if(S.tk&&S.tk[0]!==seen.tk){ seen.tk=S.tk[0]; clk.end=now()+S.tk[1]; clk.pz=null; }
+  if(S.un>seen.un&&(S.ph==='play'||S.ph==='done')&&S.used.length){
     const [name,pi,t]=S.used[S.used.length-1], tr=TIERS[t];
     floatAt(pi,'+'+tr.p+' '+tr.n,'f'+t); beep(480+t*130,.09+t*.02);
     if(pi===myIdx){ const pl=S.pl[pi]; say(`${name}: ${tr.n}, +${tr.p}. `+(pl.h>=S.set.mx?'Your hearts are full.':`${pl.p} of ${S.set.pt} toward a heart.`)); }
@@ -923,8 +987,8 @@ famBox.innerHTML=Object.keys(FAMS).map(f=>`<label class="chk"><input type="check
 $('heartsSel').innerHTML=[1,2,3,4,5,6,7,8,9,10].map(n=>`<option>${n}</option>`).join('');
 function setSummary(s){
   const fs=famsOn(s), total=fs.reduce((a,f)=>a+famCount(f),0);
-  return `${s.h} heart${s.h>1?'s':''} each, up to ${s.mx} · ${s.pt} points for a new heart · ${FUSENAME[s.f]} fuse · `+
-    (s.fl?`at least ${s.fl} s after each pass`:'no minimum after a pass')+` · Claude checks ${s.ai?'on':'off'} · group votes ${s.vote&&!solo?'on':'off'} · `+
+  return `${s.h} heart${s.h>1?'s':''} each, up to ${s.mx} · ${s.pt} points for a new heart · ${s.tt} s per turn · up to ${s.tc} turns each per category`+
+    ` · Claude checks ${s.ai?'on':'off'} · group votes ${s.vote&&!solo?'on':'off'} · `+
     `${fs.map(f=>FAMS[f].n.replace(/ \(.*\)/,'')).join(', ')||'Classic categories'} (${total.toLocaleString()} prompts)`;
 }
 function renderLobby(){
@@ -943,7 +1007,7 @@ function renderLobby(){
     if(document.activeElement!==$('ptsSel')&&$('ptsSel').value!=='c') $('ptsSel').value=preset?String(s.pt):'c';
     $('ptsBox').hidden=$('ptsSel').value!=='c';
     if(document.activeElement!==$('ptsIn')) $('ptsIn').value=String(s.pt);
-    $('fuseSel').value=s.f; $('floorSel').value=String(s.fl);
+    $('turnSel').value=String(s.tt); $('capSel').value=String(s.tc);
     famBox.querySelectorAll('input').forEach(x=>{ const f=x.dataset.f; x.checked=s.fam.includes(f)&&(f!=='o'||judgeOn(s)); x.disabled=f==='o'&&!judgeOn(s); });
     famBox.querySelectorAll('small').forEach(x=>{ x.textContent=famCount(x.dataset.c).toLocaleString(); });
     $('aiChk').checked=aiOn(); $('aiChk').disabled=!SAMPLE||aiDenied;
@@ -981,8 +1045,16 @@ function setQ(el,q){
 }
 function renderGame(){
   const me=meId(), myIdx=S.pl.findIndex(p=>p.id===me), holder=S.pl[S.hold], p=S.q?P(S.q):null;
-  setQ($('catText'),S.ph==='ready'||!p?'Get ready…':p.q);
-  $('roundNo').textContent=(S.r?'Round '+S.r:'First round')+(p&&S.ph!=='ready'?' · '+FAMS[p.fam].n.replace(/ \(.*\)/,''):'');
+  setQ($('catText'),!p?'Get ready…':p.q);
+  $('roundNo').textContent=(S.r?'Round '+S.r:'First round')+(p?' · '+famLabel(S.q,p):'');
+  const nm=k=>(S.pl[k]||{}).nm||'someone', dn=S.done;
+  let lap='';
+  if((S.ph==='ready'||S.ph==='done')&&dn) lap=dn.why==='lap'?((S.pl[dn.who]||{}).out?'That lap is done. New category!':`Back around to ${dn.who===myIdx?'you':nm(dn.who)} after the pop. New category!`):`Everyone had ${dn.tc} turns. New category!`;
+  else if(S.ph==='play'||S.ph==='boom'){
+    if(S.lap>=0){ const q=S.pl[S.lap]||{}, y=S.lap===myIdx; lap=q.out?`${y?'You':nm(S.lap)} popped and ${y?'are':'is'} out. New category after this lap.`:`${y?'You':nm(S.lap)} popped. New category when play gets back to ${y?'you':nm(S.lap)}.`; }
+    else if(S.ph==='play'&&S.tn&&S.tn.length) lap=`Turn ${Math.min(S.set.tc,(S.tn[S.hold]||0)+1)} of ${S.set.tc} each`;
+  }
+  $('lapMsg').textContent=lap;
   drawSeats(myIdx);
   const b=$('balloon'), [bx,by]=balloonSpot();
   b.style.left=bx+'%'; b.style.top=by+'%'; b.hidden=!(S.ph==='play'||S.ph==='ready');
@@ -998,13 +1070,14 @@ function renderGame(){
   $('ansForm').classList.toggle('live',myTurn&&!pending&&!chk);
   $('ansIn').placeholder=myTurn?'Type an answer':'Wait for your turn';
   let t='';
-  if(S.ph==='ready') t=(holder?holder.nm:'')+' goes first';
+  if(S.ph==='ready') t=(S.hold===myIdx?'You go':(holder?holder.nm:'')+' goes')+' first. Think of answers!';
+  else if(S.ph==='done') t='That’s the end of this category';
   else if(S.ph==='play'){
-    if(vt){ const who=(S.pl[S.vote.who]||{}).nm, cast=S.vote.y+S.vote.x; t=S.vote.who===myIdx?`The others are voting on your answer (${cast} of ${S.vote.el.length} voted). The fuse is paused.`:canVote?'Vote now: does this answer count?':`Voting on “${S.vote.t}” from ${who} (${cast} of ${S.vote.el.length} voted). The fuse is paused.`; }
-    else if(chk) t=(S.chk.who===myIdx?'Claude is checking your answer':'Claude is checking “'+S.chk.t+'” from '+(S.pl[S.chk.who]||{}).nm)+'. The fuse is paused.';
+    if(vt){ const who=(S.pl[S.vote.who]||{}).nm, cast=S.vote.y+S.vote.x; t=S.vote.who===myIdx?`The others are voting on your answer (${cast} of ${S.vote.el.length} voted). The timer is paused.`:canVote?'Vote now: does this answer count?':`Voting on “${S.vote.t}” from ${who} (${cast} of ${S.vote.el.length} voted). The timer is paused.`; }
+    else if(chk) t=(S.chk.who===myIdx?'Claude is checking your answer':'Claude is checking “'+S.chk.t+'” from '+(S.pl[S.chk.who]||{}).nm)+'. The timer is paused.';
     else t=myTurn?(pending?'Checking…':'Your turn! Type an answer and press Enter.'):(holder?holder.nm:'')+' has the balloon';
   }
-  else if(S.ph==='boom'&&S.ev){ const q=S.pl[S.ev.who]; t=q.out?q.nm+' popped it and is out':q.nm+' popped it and loses a heart'; }
+  else if(S.ph==='boom'&&S.ev){ const q=S.pl[S.ev.who], y=S.ev.who===myIdx; t=q.out?(y?'You ran out of time and you’re out':q.nm+' ran out of time and is out'):(y?'Time’s up! You lose a heart':q.nm+' ran out of time and loses a heart'); }
   else if(S.ph==='over') t='Game over';
   if(myIdx<0&&S.ph!=='over') t+=' · you’re watching this game';
   $('turnMsg').textContent=t;
@@ -1035,16 +1108,30 @@ function burst(i){
   const s=seatEls[i]; if(s){ s.classList.remove('hit'); void s.offsetWidth; s.classList.add('hit'); }
 }
 const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-let paused=0, pauseAt=0;
+const tbar=$('tbar'), tbarI=tbar.querySelector('i'), tsec=$('tsec');
 (function frame(){
   requestAnimationFrame(frame);
-  if(!S||S.ph!=='play'||$('game').hidden) return;
-  if(S.chk||S.vote){ if(!pauseAt) pauseAt=now(); return; }
-  if(pauseAt){ roundT0+=now()-pauseAt; pauseAt=0; }
-  const el=now()-roundT0;
-  const s=.72+.9*(1-Math.exp(-el/22000));
-  const amp=reduce.matches?0:2+10*(1-Math.exp(-el/30000));
-  const sp=.004+.014*(1-Math.exp(-el/25000));
+  if(!S||$('game').hidden) return;
+  const play=S.ph==='play', T=(S.set.tt||10)*1000;
+  if(tbar.hidden===play) tbar.hidden=!play;
+  if(!play){ if(clk.sec!==-1){ clk.sec=-1; $('bsec').textContent=''; } return; }
+  const paused=!!(S.chk||S.vote);
+  let left;
+  if(paused){ if(clk.pz===null) clk.pz=Math.max(0,clk.end-now()); left=clk.pz; }
+  else { if(clk.pz!==null){ clk.end=Math.max(clk.end,now()+clk.pz); clk.pz=null; } left=Math.max(0,clk.end-now()); }
+  const fr=Math.min(1,Math.max(0,1-left/T)), sec=Math.ceil(left/1000);
+  tbarI.style.width=(left/T*100).toFixed(1)+'%';
+  tbar.classList.toggle('low',left<=3000); tbar.classList.toggle('paused',paused);
+  const key=paused?-2:sec;
+  if(key!==clk.sec){
+    tsec.textContent=paused?'Paused':sec+' s'; $('bsec').textContent=paused?'':String(sec);
+    const me=meId(), myIdx=S.pl.findIndex(p=>p.id===me);
+    if(!paused&&clk.sec>sec&&sec>0&&sec<=3&&S.hold===myIdx) beep(1000,.05,'square',.04);
+    clk.sec=key;
+  }
+  if(paused) return;
+  const el=now(), s=.72+.95*fr;
+  const amp=reduce.matches?0:2+12*fr*fr, sp=.004+.02*fr;
   $('balloon').style.transform=`translate(-50%,-62%) scale(${s.toFixed(3)}) rotate(${(Math.sin(el*sp)*amp).toFixed(2)}deg)`;
 })();
 function say(m,bad){
@@ -1080,7 +1167,7 @@ $('nameIn').addEventListener('keydown',e=>{ if(e.key==='Enter') $('createBtn').d
 $('soloBtn').addEventListener('click',()=>{ if(!D.ready||!getName()) return; audio(); solo=true; isHost=true; code=''; myPeer='me'; hostInit(); H.bots=[newBot(),newBot(),newBot()]; rebuildLobby(true); });
 $('leaveBtn').addEventListener('click',async()=>{
   const g=grp; grp=null; S=null; H=null; isHost=false; solo=false; code=''; myPeer=null; peersList=[]; lastHostPresence=null; pending=false;
-  seen={r:-1,hold:-1,ev:0,un:0,fb:0,ph:'',vote:0,voteAt:0}; myVote=0; seatKey=''; seatEls.forEach(e=>e.remove()); seatEls=[];
+  seen={r:-1,hold:-1,ev:0,un:0,fb:0,ph:'',vote:0,voteAt:0,tk:0}; myVote=0; seatKey=''; seatEls.forEach(e=>e.remove()); seatEls=[];
   if(g) await g.leave();
   render();
 });
@@ -1088,8 +1175,8 @@ $('heartsSel').addEventListener('change',()=>{ S.set.h=+$('heartsSel').value; S.
 $('maxSel').addEventListener('change',()=>{ S.set.mx=+$('maxSel').value; push(); });
 $('ptsSel').addEventListener('change',()=>{ const v=$('ptsSel').value; if(v==='c'){ $('ptsBox').hidden=false; $('ptsIn').focus(); return; } S.set.pt=+v; push(); });
 $('ptsIn').addEventListener('change',()=>{ const v=Math.round(+$('ptsIn').value); if(!isFinite(v)||v<=0) return; S.set.pt=Math.min(5000,Math.max(20,v)); push(); });
-$('fuseSel').addEventListener('change',()=>{ S.set.f=$('fuseSel').value; push(); });
-$('floorSel').addEventListener('change',()=>{ S.set.fl=+$('floorSel').value; push(); });
+$('turnSel').addEventListener('change',()=>{ S.set.tt=+$('turnSel').value; push(); });
+$('capSel').addEventListener('change',()=>{ S.set.tc=+$('capSel').value; push(); });
 famBox.addEventListener('change',e=>{
   const x=e.target; if(!x.dataset.f) return;
   let fam=Object.keys(FAMS).filter(f=>f===x.dataset.f?x.checked:S.set.fam.includes(f)).join('');
@@ -1120,10 +1207,10 @@ $('startBtn').addEventListener('click',async()=>{
     if(!ok){ S.set.ai=0; }
   }
   S.pl=S.pl.map(p=>{ const q={id:p.id,nm:p.nm,h:S.set.h,p:0}; if(p.bot) q.bot=1; return q; });
-  S.r=0; S.used=[]; S.un=0; S.ev=null; S.win=-1; S.fb=null; S.chk=null; S.vote=null; H.vote=null; S.best=null; H.miss={}; H.recent=new Set(); H.best=null; H.cache=new Map();
-  H.first=Math.floor(Math.random()*S.pl.length); S.hold=H.first; S.ph='ready'; H.nextAt=now()+3000; push();
+  S.r=0; S.used=[]; S.un=0; S.ev=null; S.win=-1; S.fb=null; S.chk=null; S.vote=null; H.vote=null; S.best=null; S.done=null; H.miss={}; H.recent=new Set(); H.best=null; H.cache=new Map();
+  H.first=Math.floor(Math.random()*S.pl.length); newRound(H.first);
 });
-$('againBtn').addEventListener('click',()=>{ S.ph='lobby'; S.r=0; S.used=[]; S.un=0; S.ev=null; S.win=-1; S.fb=null; S.chk=null; S.vote=null; S.best=null; H.lobbyKey=''; seatKey=''; rebuildLobby(true); });
+$('againBtn').addEventListener('click',()=>{ S.ph='lobby'; S.r=0; S.q=''; S.used=[]; S.un=0; S.ev=null; S.win=-1; S.fb=null; S.chk=null; S.vote=null; S.best=null; S.tk=null; S.lap=-1; S.done=null; H.lobbyKey=''; seatKey=''; rebuildLobby(true); });
 $('ansForm').addEventListener('submit',e=>{
   e.preventDefault(); audio();
   const text=$('ansIn').value.trim(); if(!text||!S||S.ph!=='play'||pending||S.chk||S.vote) return;
