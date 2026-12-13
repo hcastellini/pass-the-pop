@@ -1,0 +1,7 @@
+{
+  "apiKey": "paste-from-firebase",
+  "authDomain": "your-project.firebaseapp.com",
+  "databaseURL": "https://your-project-default-rtdb.firebaseio.com",
+  "projectId": "your-project",
+  "appId": "paste-from-firebase"
+}

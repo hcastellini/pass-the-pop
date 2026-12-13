@@ -1,0 +1,200 @@
+US|united states/usa/us/america/united states of america|NA|CA,MX,CU|6.0|0|Washington/washington dc/dc|5.1|0
+CA|canada|NA|US|5.0|0|Ottawa|4.0|0
+MX|mexico|NA|GT,US,BZ|4.8|0|Mexico City|4.7|0
+BR|brazil|SA|SR,PE,BO,UY,GY,PY,VE,CO,AR|4.6|0|Brasilia|2.6|1
+AR|argentina|SA|CL,BO,UY,PY,BR|4.2|0|Buenos Aires|3.3|1
+GB|united kingdom/uk/great britain/britain|EU|IE|5.1|0|London|5.3|0
+FR|france|EU|CH,DE,BE,LU,IT,AD,MC,ES|4.9|0|Paris|4.8|0
+DE|germany|EU|CH,PL,NL,DK,BE,CZ,LU,FR,AT|4.9|0|Berlin|4.4|0
+IT|italy|EU|CH,VA,SI,SM,FR,AT|4.7|0|Rome|4.5|0
+ES|spain|EU|AD,PT,FR,MA|4.6|0|Madrid|4.3|0
+PT|portugal|EU|ES|4.1|0|Lisbon|3.6|1
+CN|china|AS|LA,BT,TJ,KZ,MN,AF,NP,MM,KG,PK,KP,RU,VN,IN|5.1|0|Beijing|4.1|0
+JP|japan|AS||4.9|0|Tokyo|4.3|0
+IN|india|AS|CN,NP,MM,BT,PK,BD|5.0|0|New Delhi/delhi|4.3|0
+RU|russia|EU|GE,CN,BY,UA,KZ,LV,PL,EE,LT,FI,MN,NO,AZ,KP|4.9|0|Moscow|4.4|0
+AU|australia|OC||5.1|0|Canberra|3.6|0
+EG|egypt|AF|LY,SD,IL|4.5|0|Cairo|3.8|0
+ZA|south africa|AF|ZW,SZ,MZ,BW,NA,LS|4.8|0|Pretoria|3.3|1
+IE|ireland|EU|GB|4.7|0|Dublin|4.1|0
+GR|greece|EU|AL,MK,TR,BG|4.3|0|Athens|3.9|0
+NL|netherlands/holland|EU|DE,BE|4.3|0|Amsterdam|4.0|1
+SE|sweden|EU|NO,FI|4.4|0|Stockholm|3.8|1
+NO|norway|EU|FI,RU,SE|4.2|0|Oslo|3.5|1
+CH|switzerland|EU|DE,IT,LI,FR,AT|4.2|0|Bern|3.1|1
+KR|south korea/korea|AS|KP|4.7|0|Seoul|3.9|1
+NZ|new zealand|OC||4.5|0|Wellington|3.8|1
+TR|turkey/turkiye|AS|SY,GE,IQ,IR,GR,AM,AZ,BG|4.6|0|Ankara|3.4|1
+NG|nigeria|AF|TD,NE,BJ,CM|4.3|0|Abuja|3.2|1
+KE|kenya|AF|ET,TZ,SS,SO,UG|4.1|0|Nairobi|3.5|1
+CL|chile|SA|PE,BO,AR|4.1|0|Santiago|3.7|1
+PE|peru|SA|EC,CL,BO,BR,CO|3.9|0|Lima|3.6|1
+CO|colombia|SA|EC,PE,PA,BR,VE|4.0|0|Bogota|2.9|1
+BE|belgium|EU|DE,NL,LU,FR|4.2|1|Brussels|4.0|1
+AT|austria|EU|CH,DE,HU,SK,CZ,IT,SI,LI|4.1|1|Vienna|4.0|1
+DK|denmark|EU|DE|4.0|1|Copenhagen|3.7|1
+FI|finland|EU|NO,RU,SE|4.0|1|Helsinki|3.4|1
+IS|iceland|EU||3.8|1|Reykjavik|2.8|1
+PL|poland|EU|DE,LT,SK,CZ,BY,UA,RU|4.2|1|Warsaw|3.7|1
+UA|ukraine|EU|PL,MD,HU,SK,BY,RO,RU|4.3|1|Kyiv/kiev|3.5|1
+CZ|czech republic/czechia|EU|PL,DE,SK,AT|3.9|1|Prague|3.7|1
+HU|hungary|EU|SK,SI,RO,UA,HR,AT,RS|3.9|1|Budapest|3.5|1
+RO|romania|EU|MD,HU,UA,BG,RS|3.8|1|Bucharest|3.2|1
+HR|croatia|EU|HU,SI,BA,ME,RS|3.7|1|Zagreb|3.0|2
+RS|serbia|EU|AL,HU,MK,RO,HR,BA,BG,ME,XK|3.7|1|Belgrade|3.3|2
+BG|bulgaria|EU|MK,GR,RO,TR,RS|3.9|1|Sofia|3.7|1
+IL|israel|AS|SY,JO,LB,EG|4.8|1|Jerusalem|4.2|1
+IR|iran|AS|TM,AF,IQ,AM,PK,AZ,TR|4.6|1|Tehran|3.6|1
+IQ|iraq|AS|SY,SA,IR,JO,TR,KW|4.4|1|Baghdad|3.6|1
+SA|saudi arabia|AS|QA,OM,IQ,YE,JO,AE,KW|3.9|1|Riyadh|3.1|1
+AE|united arab emirates/uae|AS|SA,OM|3.8|1|Abu Dhabi|3.3|2
+QA|qatar|AS|SA|3.8|1|Doha|3.2|2
+PK|pakistan|AS|CN,AF,IR,IN|4.5|1|Islamabad|3.3|1
+AF|afghanistan|AS|TM,CN,IR,TJ,PK,UZ|4.2|1|Kabul|3.4|1
+BD|bangladesh|AS|MM,IN|4.0|1|Dhaka|3.2|1
+TH|thailand|AS|LA,MM,KH,MY|4.2|1|Bangkok|3.8|1
+VN|vietnam|AS|CN,LA,KH|4.3|1|Hanoi|3.4|1
+PH|philippines|AS||4.3|1|Manila|3.9|1
+ID|indonesia|AS|PG,TL,MY|4.2|1|Jakarta|3.7|1
+MY|malaysia|AS|BN,TH,ID|4.3|1|Kuala Lumpur|3.2|1
+SG|singapore|AS||4.3|1|Singapore|4.3|1
+KP|north korea|AS|CN,KR,RU|4.6|1|Pyongyang|3.1|2
+MN|mongolia|AS|CN,RU|3.3|1|Ulaanbaatar/ulan bator|2.0|2
+NP|nepal|AS|CN,IN|3.8|1|Kathmandu|3.1|1
+LK|sri lanka|AS||3.7|1|Colombo|3.3|2
+CU|cuba|NA|US|4.1|1|Havana|3.5|1
+JM|jamaica|NA||3.9|1|Kingston|3.7|2
+HT|haiti|NA|DO|3.7|1|Port-au-Prince|3.9|2
+DO|dominican republic|NA|HT|3.6|1|Santo Domingo|3.0|2
+VE|venezuela|SA|GY,BR,CO|3.9|1|Caracas|3.3|1
+EC|ecuador|SA|PE,CO|3.6|1|Quito|2.8|2
+BO|bolivia|SA|PE,CL,PY,BR,AR|3.5|1|Sucre|2.5|2
+UY|uruguay|SA|BR,AR|3.7|1|Montevideo|2.8|2
+PY|paraguay|SA|BO,BR,AR|3.2|1|Asuncion|2.2|2
+MA|morocco|AF|DZ,ES|3.8|1|Rabat|2.6|2
+DZ|algeria|AF|NE,LY,MR,TN,MA,ML|3.6|1|Algiers|3.0|2
+TN|tunisia|AF|DZ,LY|3.6|1|Tunis|3.0|2
+LY|libya|AF|TD,NE,DZ,SD,TN,EG|3.8|1|Tripoli|3.3|2
+ET|ethiopia|AF|ER,KE,SD,SS,SO,DJ|3.7|1|Addis Ababa|2.7|1
+GH|ghana|AF|CI,TG,BF|3.9|1|Accra|3.0|2
+TZ|tanzania|AF|MZ,KE,CD,RW,ZM,BI,UG,MW|3.6|1|Dodoma|1.7|2
+UG|uganda|AF|TZ,KE,SS,CD,RW|3.8|1|Kampala|2.9|2
+SO|somalia|AF|ET,KE,DJ|3.7|1|Mogadishu|2.9|2
+SD|sudan|AF|SS,TD,EG,ET,ER,LY,CF|3.9|1|Khartoum|3.0|2
+ZW|zimbabwe|AF|ZA,MZ,BW,ZM|3.7|1|Harare|2.8|2
+CG|congo/republic of the congo|AF|CF,GA,CD,CM,AO|3.8|1|Brazzaville|2.3|2
+MG|madagascar|AF||3.4|1|Antananarivo|2.1|2
+SY|syria|AS|IQ,JO,IL,TR,LB|4.4|1|Damascus|3.6|2
+LB|lebanon|AS|SY,IL|4.0|1|Beirut|3.5|2
+JO|jordan|AS|SY,SA,IQ,IL|4.5|1|Amman|3.1|2
+KW|kuwait|AS|SA,IQ|3.7|1|Kuwait City|3.7|2
+KH|cambodia|AS|LA,TH,VN|3.7|1|Phnom Penh|2.7|2
+TW|taiwan|AS||4.0|1|Taipei|3.3|2
+CR|costa rica|NA|PA,NI|3.6|1|San Jose|4.1|2
+PA|panama|NA|CR,CO|3.9|1|Panama City|3.9|2
+GT|guatemala|NA|MX,HN,BZ,SV|3.6|1|Guatemala City|3.6|2
+HN|honduras|NA|GT,NI,SV|3.6|1|Tegucigalpa|2.3|2
+SV|el salvador|NA|GT,HN|3.7|1|San Salvador|3.7|2
+NI|nicaragua|NA|CR,HN|3.4|1|Managua|2.5|2
+LU|luxembourg|EU|DE,BE,FR|3.6|2|Luxembourg|3.6|2
+LI|liechtenstein|EU|CH,AT|2.8|2|Vaduz|1.5|2
+MC|monaco|EU|FR|3.7|2|Monaco|3.7|2
+AD|andorra|EU|ES,FR|2.7|2|Andorra la Vella|2.3|2
+SM|san marino|EU|IT|3.2|2|San Marino|3.2|2
+VA|vatican city/vatican/holy see|EU|IT|4.9|2|Vatican City|3.8|2
+MT|malta|EU||3.5|2|Valletta|2.4|2
+CY|cyprus|EU||3.7|2|Nicosia|2.6|2
+EE|estonia|EU|RU,LV|3.5|2|Tallinn|2.8|2
+LV|latvia|EU|LT,EE,BY,RU|3.4|2|Riga|3.0|2
+LT|lithuania|EU|PL,BY,RU,LV|3.5|2|Vilnius|2.8|2
+BY|belarus|EU|PL,LT,UA,RU,LV|3.5|2|Minsk|3.1|2
+MD|moldova|EU|RO,UA|3.2|2|Chisinau|2.1|2
+SK|slovakia|EU|PL,HU,CZ,UA,AT|3.4|2|Bratislava|2.7|2
+SI|slovenia|EU|HU,IT,HR,AT|3.4|2|Ljubljana|2.6|2
+BA|bosnia and herzegovina/bosnia|EU|HR,ME,RS|3.6|2|Sarajevo|3.1|2
+ME|montenegro|EU|AL,HR,BA,RS,XK|3.2|2|Podgorica|1.9|2
+AL|albania|EU|MK,GR,ME,RS,XK|3.3|2|Tirana|2.5|2
+MK|north macedonia/macedonia|EU|AL,GR,BG,RS,XK|3.4|2|Skopje|2.6|2
+XK|kosovo|EU|RS,AL,MK,ME|3.4|2|Pristina|2.2|2
+GE|georgia|AS|AM,AZ,TR,RU|4.5|2|Tbilisi|2.8|2
+AM|armenia|AS|GE,IR,AZ,TR|3.6|2|Yerevan|2.7|2
+AZ|azerbaijan|AS|GE,IR,AM,TR,RU|3.5|2|Baku|3.0|2
+KZ|kazakhstan|AS|TM,CN,KG,UZ,RU|3.6|2|Nur-Sultan/astana|2.8|2
+UZ|uzbekistan|AS|TM,AF,KG,TJ,KZ|3.2|2|Tashkent|2.5|2
+TM|turkmenistan|AS|AF,IR,UZ,KZ|3.0|2|Ashgabat|1.8|2
+KG|kyrgyzstan|AS|CN,TJ,UZ,KZ|3.1|2|Bishkek|2.4|2
+TJ|tajikistan|AS|CN,AF,KG,UZ|3.1|2|Dushanbe|2.3|2
+OM|oman|AS|SA,YE,AE|3.4|2|Muscat|3.0|2
+YE|yemen|AS|SA,OM|3.9|2|Sanaa|2.7|2
+BH|bahrain|AS||3.6|2|Manama|2.4|2
+BT|bhutan|AS|CN,IN|3.1|2|Thimphu|1.9|2
+MV|maldives|AS||3.3|2|Male|4.9|2
+MM|myanmar/burma|AS|CN,LA,TH,BD,IN|3.8|2|Nay Pyi Taw|1.5|2
+LA|laos|AS|CN,MM,KH,TH,VN|3.3|2|Vientiane|2.4|2
+BN|brunei|AS|MY|3.2|2|Bandar Seri Begawan|1.4|2
+TL|east timor/timor-leste|OC|ID|3.3|2|Dili|2.4|2
+PG|papua new guinea|OC|ID|3.3|2|Port Moresby|2.6|2
+FJ|fiji|OC||3.6|2|Suva|2.4|2
+WS|samoa|OC||3.4|2|Apia|2.2|2
+TO|tonga|OC||3.1|2|Nuku'alofa|1.5|2
+VU|vanuatu|OC||2.8|2|Port Vila|2.7|2
+SB|solomon islands|OC||3.7|2|Honiara|2.1|2
+KI|kiribati|OC||2.5|2|Tarawa|2.1|2
+TV|tuvalu|OC||2.3|2|Funafuti|1.5|2
+NR|nauru|OC||2.9|2|Yaren|0.5|2
+PW|palau|OC||2.7|2|Melekeok|0.5|2
+MH|marshall islands|OC||4.0|2|Majuro|2.1|2
+FM|micronesia|OC||2.6|2|Palikir|0.5|2
+BZ|belize|NA|GT,MX|3.2|2|Belmopan|1.6|2
+BS|bahamas|NA||3.5|2|Nassau|3.3|2
+BB|barbados|NA||3.5|2|Bridgetown|2.3|2
+TT|trinidad and tobago/trinidad|NA||3.7|2|Port of Spain|4.4|2
+GD|grenada|NA||3.0|2|St. George's/saint george's|3.6|2
+LC|saint lucia/st lucia|NA||3.4|2|Castries|1.9|2
+VC|saint vincent and the grenadines/saint vincent|NA||4.0|2|Kingstown|2.2|2
+KN|saint kitts and nevis/saint kitts|NA||2.7|2|Basseterre|1.6|2
+AG|antigua and barbuda/antigua|NA||3.1|2|St. John's/saint john's|3.7|2
+DM|dominica|NA||2.9|2|Roseau|2.0|2
+GY|guyana|SA|SR,BR,VE|3.3|2|Georgetown|3.6|2
+SR|suriname|SA|GY,BR|2.6|2|Paramaribo|1.9|2
+MR|mauritania|AF|SN,DZ,ML|2.9|2|Nouakchott|1.8|2
+ML|mali|AF|SN,NE,DZ,CI,GN,MR,BF|3.5|2|Bamako|2.5|2
+NE|niger|AF|TD,BJ,DZ,LY,BF,NG,ML|3.5|2|Niamey|2.1|2
+TD|chad|AF|NE,LY,CF,SD,CM,NG|3.9|2|N'Djamena|1.8|2
+SN|senegal|AF|GN,MR,GW,GM,ML|3.4|2|Dakar|3.0|2
+GM|gambia|AF|SN|3.0|2|Banjul|1.9|2
+GN|guinea|AF|LR,SN,SL,CI,GW,ML|4.1|2|Conakry|2.3|2
+GW|guinea-bissau|AF|SN,GN|2.7|2|Bissau|2.7|2
+SL|sierra leone|AF|LR,GN|3.5|2|Freetown|2.8|2
+LR|liberia|AF|SL,CI,GN|3.5|2|Monrovia|2.8|2
+CI|ivory coast/cote d'ivoire|AF|LR,GH,GN,BF,ML|3.8|2|Yamoussoukro|1.3|2
+BF|burkina faso|AF|NE,BJ,GH,CI,TG,ML|2.8|2|Ouagadougou|2.3|2
+TG|togo|AF|BJ,GH,BF|3.0|2|Lome|2.0|2
+BJ|benin|AF|NE,TG,BF,NG|3.0|2|Porto-Novo|3.0|2
+CM|cameroon|AF|TD,CF,GA,GQ,CG,NG|3.5|2|Yaounde|2.2|2
+CF|central african republic|AF|TD,SD,CD,SS,CM,CG|4.3|2|Bangui|2.3|2
+GA|gabon|AF|CM,GQ,CG|2.9|2|Libreville|1.9|2
+GQ|equatorial guinea|AF|GA,CM|3.2|2|Ciudad de la Paz|2.6|2
+CD|democratic republic of the congo/drc/dr congo|AF|TZ,CF,SS,RW,ZM,BI,UG,CG,AO|3.7|2|Kinshasa|2.8|2
+RW|rwanda|AF|TZ,CD,BI,UG|3.5|2|Kigali|2.7|2
+BI|burundi|AF|TZ,CD,RW|3.0|2|Gitega|0.5|2
+SS|south sudan|AF|CD,CF,ET,KE,SD,UG|3.9|2|Juba|2.8|2
+ER|eritrea|AF|ET,SD,DJ|3.0|2|Asmara|2.1|2
+DJ|djibouti|AF|ER,ET,SO|2.8|2|Djibouti|2.8|2
+MW|malawi|AF|TZ,MZ,ZM|3.3|2|Lilongwe|2.1|2
+MZ|mozambique|AF|ZW,TZ,SZ,ZA,ZM,MW|3.3|2|Maputo|2.4|2
+ZM|zambia|AF|ZW,TZ,MZ,CD,NA,MW,AO|3.4|2|Lusaka|2.7|2
+AO|angola|AF|CD,NA,ZM,CG|3.3|2|Luanda|2.4|2
+NA|namibia|AF|ZA,BW,ZM,AO|3.2|2|Windhoek|2.4|2
+BW|botswana|AF|ZW,ZA,NA|3.2|2|Gaborone|2.2|2
+LS|lesotho|AF|ZA|2.9|2|Maseru|1.9|2
+SZ|eswatini/swaziland|AF|ZA,MZ|2.8|2|Mbabane|1.6|2
+KM|comoros|AF||2.4|2|Moroni|2.2|2
+MU|mauritius|AF||3.2|2|Port Louis|4.5|2
+SC|seychelles|AF||2.9|2|Victoria|4.4|2
+CV|cape verde/cabo verde|AF||3.2|2|Praia|2.6|2
+ST|sao tome and principe|AF||2.4|2|Sao Tome|3.0|2
+ENG|england|EU|WLS,SCT|5.1|1|London|5.3|0
+SCT|scotland|EU|ENG|4.7|1|Edinburgh|4.3|1
+WLS|wales|EU|ENG|4.6|1|Cardiff|3.9|1
+NIR|northern ireland|EU|IE|4.4|2|Belfast|3.9|1

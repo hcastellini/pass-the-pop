@@ -1,0 +1,18 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "p": {
+          ".read": "$room.matches(/^ptp-[a-z0-9]{3,10}$/)",
+          "$peer": {
+            ".write": "$room.matches(/^ptp-[a-z0-9]{3,10}$/) && $peer.matches(/^[a-z0-9]{12}$/)",
+            ".validate": "newData.hasChildren(['d', 't'])",
+            "d": { ".validate": "newData.isString() && newData.val().length <= 6000" },
+            "t": { ".validate": "newData.val() === now" },
+            "$other": { ".validate": false }
+          }
+        }
+      }
+    }
+  }
+}
