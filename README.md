@@ -14,7 +14,7 @@ Each player uses their own device. Nobody needs an account. You can also practic
 
 ## Answers that aren't on the lists
 
-The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 30,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and 100 hand-made categories.
+The game checks answers against built-in lists: about 170,000 English words, 200 countries and their capitals, 31,000 cities with 15,000 or more people (including names in other languages, so "Firenze" counts as Florence), 6,800 first names, and 215 hand-made categories with about 22,000 answers. Altogether there are about 5,500 different prompts, including cities by U.S. state or Canadian province and letter puzzles like "Word of 4+ letters using only the letters in CREATURES". The game remembers which prompts each device has seen recently and avoids repeating them.
 
 If someone types an answer that isn't on a list but might still be right, the other players can vote on it. The fuse pauses for up to 12 seconds. A majority yes counts the answer as Decent (+30). A tie, or no votes, means it doesn't count. The host can turn voting off in the lobby. On each turn, a player can send at most two answers to a vote.
 

@@ -71,6 +71,26 @@ for line in open(extra_txt, encoding='utf-8'):
     elif cur and re.match(r'^[cur]:', line):
         cur['t']['cur'.index(line[0])] += ',' + line[2:]
 print('classic categories total', len(cats))
+ROMAN = re.compile(r'^(i|ii|iii|iv|v|vi|vii|viii|ix|x|xi|xii|xiii|xiv|xv|xvi)$')
+NOT_SURNAME = {'brothers', 'sisters', 'jr', 'sr', 'the', 'great', 'younger', 'elder', 'of', 'and', 'man', 'woman', 'king', 'queen'}
+def add_surnames(items):
+    parsed = [it.split('|') for it in items]
+    have = collections.Counter()
+    for names, z, t in parsed:
+        for a in names.split('/'): have[key(a)] += 1
+    owner = collections.defaultdict(set)
+    for n, (names, z, t) in enumerate(parsed):
+        for a in names.split('/'):
+            w = norm(a).split(' ')
+            if len(w) >= 2 and len(w[-1]) >= 3 and not ROMAN.match(w[-1]) and w[-1] not in NOT_SURNAME: owner[w[-1]].add(n)
+    out = []
+    for n, (names, z, t) in enumerate(parsed):
+        al = names.split('/')
+        keys = {key(a) for a in al}
+        for sn, who in owner.items():
+            if who == {n} and sn not in keys and have[sn] == 0: al.append(sn); keys.add(sn)
+        out.append(f'{"/".join(al)}|{z}|{t}')
+    return out
 classic = []
 for c in cats:
     items, seen = [], set()
@@ -83,6 +103,7 @@ for c in cats:
             seen.add(key(al[0]))
             z = max(phrase_zipf(a) for a in al)
             items.append(f'{"/".join(al)}|{z}|{t}')
+    if c['f'] == 'p': items = add_surnames(items)
     classic.append({'q': c['q'], 'f': c['f'], 'it': items})
 json.dump(classic, open(f'{out}/classic.json', 'w'), separators=(',', ':'))
 print('classic items', sum(len(c['it']) for c in classic))
@@ -172,6 +193,30 @@ for w in WORDS:
     cnt[w[0] + w[-1]] += 1; com[w[0] + w[-1]] += WZ[w] >= 3.5
 wb = sorted(x for x, c in cnt.items() if 40 <= c <= 3000 and com[x] >= 15)
 print('word specs: length+start', len(wl), 'start+end', len(wb))
+sig = collections.defaultdict(list)
+for w in WORDS:
+    if 4 <= len(w) <= 9: sig[''.join(sorted(w))].append(w)
+def subwords(seed):
+    found, n = set(), len(seed)
+    for m in range(1, 1 << n):
+        if bin(m).count('1') < 4: continue
+        k = ''.join(sorted(seed[i] for i in range(n) if m >> i & 1))
+        if k in sig: found.update(sig[k])
+    found.discard(seed); return found
+SEED_BLOCK = set('breasts genocide execution infected poisoning criminals weapons treason diabetes suffering madness offensive socialist fighter detention obsession mentally suspect attorneys revenues taxpayer lawyers ministers testimony treasury artillery marines patriots raiders veterans prisoner prisoners murdered murders killing killer shooting violence violent terrorist terrorism abortion alcohol cocaine heroin smoking suicide naked divorce dying deaths diseases cancer tumor'.split())
+wlet = []
+for w in WORDS:
+    if not (7 <= len(w) <= 9) or WZ[w] < 3.8 or not ok_sub(w) or len(set(w)) < 6 or w in SEED_BLOCK: continue
+    sw = subwords(w); known = sum(1 for x in sw if WZ[x] >= 3)
+    if 20 <= known <= 160 and len(sw) <= 700: wlet.append(w)
+random.shuffle(wlet); wlet = sorted(wlet[:240])
+wd, wt = [], []
+for L in 'abcdefghijklmnopqrstuvwxyz':
+    d = [w for w in WORDS if len(w) >= 4 and w[0] == L and WZ.get(w[1:], 0) >= 2.5]
+    if sum(WZ[w] >= 3.5 for w in d) >= 15: wd.append(L)
+    t = [w for w in WORDS if len(w) >= 4 and w[-1] == L and WZ.get(w[:-1], 0) >= 2.5]
+    if L != 's' and sum(WZ[w] >= 3.5 for w in t) >= 15: wt.append(L)
+print('letter puzzles: from-the-letters', len(wlet), 'drop-first', wd, 'drop-last', wt)
 
 # special filters (keep the order in sync with WX in index.html)
 def alpha_order(w): return len(w) >= 4 and list(w) == sorted(w)
@@ -259,6 +304,13 @@ with open(f'{out}/countries.txt', 'w') as f:
 print('capitals', ncap)
 
 # ---------- cities ----------
+ADM = {
+ 'US': dict(AL='Alabama', AK='Alaska', AZ='Arizona', AR='Arkansas', CA='California', CO='Colorado', CT='Connecticut', DE='Delaware', FL='Florida', GA='Georgia (U.S. state)', HI='Hawaii', ID='Idaho', IL='Illinois', IN='Indiana', IA='Iowa', KS='Kansas', KY='Kentucky', LA='Louisiana', ME='Maine', MD='Maryland', MA='Massachusetts', MI='Michigan', MN='Minnesota', MS='Mississippi', MO='Missouri', MT='Montana', NE='Nebraska', NV='Nevada', NH='New Hampshire', NJ='New Jersey', NM='New Mexico', NY='New York State', NC='North Carolina', ND='North Dakota', OH='Ohio', OK='Oklahoma', OR='Oregon', PA='Pennsylvania', RI='Rhode Island', SC='South Carolina', SD='South Dakota', TN='Tennessee', TX='Texas', UT='Utah', VT='Vermont', VA='Virginia', WA='Washington State', WV='West Virginia', WI='Wisconsin', WY='Wyoming'),
+ 'CA': {'01': 'Alberta', '02': 'British Columbia', '03': 'Manitoba', '04': 'New Brunswick', '05': 'Newfoundland and Labrador', '07': 'Nova Scotia', '08': 'Ontario', '10': 'Quebec', '11': 'Saskatchewan'},
+ 'AU': {'02': 'New South Wales', '04': 'Queensland', '05': 'South Australia', '07': 'Victoria (Australia)', '08': 'Western Australia'},
+ 'GB': {'ENG': 'England', 'SCT': 'Scotland', 'WLS': 'Wales', 'NIR': 'Northern Ireland'},
+}
+ADM_CC = set(ADM)
 def alt_zipf(a):
     low = a.lower()
     if ' ' in low: return phrase_zipf(low)
@@ -279,7 +331,8 @@ for r in rows:
     alias = ''
     m = re.match(r'(.+)-(shi|machi)$', name)
     if m: alias, name = name, m.group(1); ascii_ = re.sub(r'-(shi|machi)$', '', ascii_)
-    k = (key(name), cc)
+    adm = r[10] if cc in ADM_CC else ''
+    k = (key(name), cc, adm)
     if k in cities: cities[k][3] += pop; continue
     al = [a for a in (ascii_, alias) if a and key(a) != key(name)]
     if pop >= 300000:
@@ -289,10 +342,13 @@ for r in rows:
         for z_, a in scored:
             if len(al) >= 8 or z_ < 1.8: break
             if key(a) not in seen_k: al.append(a); seen_k.add(key(a))
-    cities[k] = [name, '/'.join(dict.fromkeys(al)), cc, pop]
+    cities[k] = [name, '/'.join(dict.fromkeys(al)), cc, pop, adm]
 cl = sorted(cities.values(), key=lambda c: -c[3])
 with open(f'{out}/cities.txt', 'w') as f:
-    for name, a, cc, pop in cl: f.write(f'{name}|{a}|{cc}|{int(float("%.2g" % pop))}\n')
+    for name, a, cc, pop, adm in cl: f.write(f'{name}|{a}|{cc}|{int(float("%.2g" % pop))}' + (f'|{adm}' if adm else '') + '\n')
+by_adm = collections.Counter((c[2], c[4]) for c in cl if c[4])
+st = sorted([f'{cc}-{a}', ADM[cc][a]] for (cc, a), n in by_adm.items() if n >= 15 and a in ADM.get(cc, {}))
+print('state/province prompts', len(st))
 big = [c for c in cl if c[3] >= 50000]
 by_cc = collections.Counter(c[2] for c in big)
 gc = sorted(cc for cc, n in by_cc.items() if n >= 15)
@@ -334,7 +390,7 @@ THE = {'US', 'GB', 'NL', 'PH', 'AE', 'CD', 'CG', 'CF', 'DO', 'CZ', 'BS', 'GM', '
 ccn = {cc: (('the ' if cc in THE else '') + ci[cc]['name']) for cc in set(gc) | ccs if cc in ci}
 gb = sorted(c[0] for c in countries if len([x for x in c[3] if x in ccs]) >= 4)
 specs = {'wp': wp, 'ws': ws_, 'wc': wc, 'wx': wx, 'gc': gc, 'gl': gl, 'gcl': gcl, 'gb': gb,
-         'nf': nf, 'nm': nmm, 'nfe': nfe, 'nme': nme, 'ccn': ccn, 'wl': wl, 'wb': wb, 'nw': nw}
+         'nf': nf, 'nm': nmm, 'nfe': nfe, 'nme': nme, 'ccn': ccn, 'wl': wl, 'wb': wb, 'nw': nw, 'wm': wlet, 'wd': wd, 'wt': wt, 'st': st}
 json.dump(specs, open(f'{out}/specs.json', 'w'), separators=(',', ':'))
 
 # ---------- tier report ----------

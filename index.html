@@ -331,7 +331,7 @@ async function loadData(){
   D.rh=rhymes.split('\n').filter(Boolean).map(l=>{ const [s,ws]=l.split('\t'); return [s,ws.split(' ')]; });
   D.cl=JSON.parse(classic).map(c=>({q:c.q,f:c.f,it:c.it.map(s=>{ const [a,z,t]=s.split('|'); return {a:a.split('/'),z:+z,t:+t}; })}));
   D.co=countries.split('\n').filter(Boolean).map(l=>{ const [cc,a,cont,nb,z,t,cap,cz,ct]=l.split('|'); const al=a.split('/'); return {cc,a:al,k:al.map(keyOf),cont,nb:nb?nb.split(','):[],z:+z,t:+t,cap:cap?cap.split('/'):null,cz:+cz||0,ct:ct?+ct:2}; });
-  D.ci=cities.split('\n').filter(Boolean).map(l=>{ const [n,al,cc,pop]=l.split('|'); return {n,al:al?al.split('/'):[],cc,pop:+pop}; });
+  D.ci=cities.split('\n').filter(Boolean).map(l=>{ const [n,al,cc,pop,adm]=l.split('|'); return {n,al:al?al.split('/'):[],cc,pop:+pop,adm:adm||''}; });
   D.nm=names.split('\n').filter(Boolean).map(l=>{ const [n,f,m]=l.split('|'); return {n,f:+f,m:+m}; });
   D.sp=JSON.parse(specs);
   buildCatalog();
@@ -361,8 +361,8 @@ function buildCatalog(){
   CAT={
     c:[G(1,cl)], o:[G(1,op)],
     l:[G(1,tw.s),G(.6,tw.e),G(.4,tw.h)],
-    w:[G(1,sp.wp.map(s=>'w:p:'+s)),G(1.2,sp.ws.map(s=>'w:s:'+s)),G(1,sp.wc.map(s=>'w:c:'+s)),G(1,D.rh.map((r,i)=>'w:r:'+i)),G(.9,sp.wx.filter(i=>WX[i]).map(i=>'w:x:'+i)),G(.9,(sp.wl||[]).map(([n,x])=>`w:l:${n}:${x}`)),G(.7,(sp.wb||[]).map(x=>'w:b:'+x))],
-    g:[G(.8,Object.keys(CONT).map(k=>'g:ct:'+k)),G(1,sp.gb.map(c=>'g:nb:'+c)),G(1,cs),G(.6,ce),G(1.4,sp.gc.map(c=>'g:ci:'+c)),G(.8,sp.gl.map(L=>'g:cl:'+L)),G(.8,sp.gcl.map(([c,L])=>`g:cil:${c}:${L}`)),G(.7,cp),G(.5,cps),G(.4,ch)],
+    w:[G(1,sp.wp.map(s=>'w:p:'+s)),G(1.2,sp.ws.map(s=>'w:s:'+s)),G(1,sp.wc.map(s=>'w:c:'+s)),G(1,D.rh.map((r,i)=>'w:r:'+i)),G(.9,sp.wx.filter(i=>WX[i]).map(i=>'w:x:'+i)),G(.9,(sp.wl||[]).map(([n,x])=>`w:l:${n}:${x}`)),G(.7,(sp.wb||[]).map(x=>'w:b:'+x)),G(.9,(sp.wm||[]).map(x=>'w:m:'+x)),G(.5,(sp.wd||[]).map(x=>'w:d:'+x)),G(.5,(sp.wt||[]).map(x=>'w:t:'+x))],
+    g:[G(.8,Object.keys(CONT).map(k=>'g:ct:'+k)),G(1,sp.gb.map(c=>'g:nb:'+c)),G(1,cs),G(.6,ce),G(1.4,sp.gc.map(c=>'g:ci:'+c)),G(.8,sp.gl.map(L=>'g:cl:'+L)),G(.8,sp.gcl.map(([c,L])=>`g:cil:${c}:${L}`)),G(.7,cp),G(.5,cps),G(.4,ch),G(1.3,(sp.st||[]).map(([k])=>'g:st:'+k))],
     n:[G(1,sp.nf.map(L=>'n:f:'+L)),G(1,sp.nm.map(L=>'n:m:'+L)),G(.8,sp.nfe.map(e=>'n:fe:'+e)),G(.8,sp.nme.map(e=>'n:me:'+e)),G(.15,['n:u']),G(.3,(sp.nw||[]).length?['n:w']:[])],
   };
 }
@@ -395,6 +395,11 @@ function mk(id){
       else if(a==='s'){ fn=w=>w.endsWith(s)&&w!==s; p.q=`Word that ends with {-${U(s)}}`; p.why=`That doesn’t end with -${U(s)}.`; }
       else if(a==='c'){ fn=w=>w.includes(s)&&w!==s; p.q=s.length>=3&&(D.WZ.get(s)||0)>=3.5?`Word with {${U(s)}} hidden inside`:`Word containing {${U(s)}}`; p.why=`That doesn’t contain ${U(s)}.`; }
       else if(a==='l'){ const n=+b, t=c; fn=w=>w.length===n&&w.startsWith(t); p.q=`${NUMW[n]}-letter word that starts with {${U(t)}}`; p.why=`It needs exactly ${n} letters and has to start with ${U(t)}.`; }
+      else if(a==='m'){ const seed=b, have={}; for(const ch of seed) have[ch]=(have[ch]||0)+1;
+        fn=w=>{ if(w.length<4||w===seed) return false; const n={}; for(const ch of w){ n[ch]=(n[ch]||0)+1; if(n[ch]>(have[ch]||0)) return false; } return true; };
+        p.q=`Word of 4+ letters using only the letters in {${U(seed)}}`; p.why=`Use only letters from ${U(seed)}, each no more often than it appears there, and at least 4 letters.`; }
+      else if(a==='d'){ const L=b; fn=w=>w.length>=4&&w[0]===L&&(D.WZ.get(w.slice(1))||0)>=2.5; p.q=`Word that starts with {${U(L)}} and is still a word without it`; p.why=`It has to start with ${U(L)}, and what’s left without the ${U(L)} has to be a word too (like ${L==='s'?'SNAIL → NAIL':'TRAIN → RAIN'}).`; }
+      else if(a==='t'){ const L=b; fn=w=>w.length>=4&&w.endsWith(L)&&(D.WZ.get(w.slice(0,-1))||0)>=2.5; p.q=`Word that ends with {${U(L)}} and is still a word without it`; p.why=`It has to end with ${U(L)}, and what’s left without the last ${U(L)} has to be a word too.`; }
       else if(a==='b'){ const x=b[0], y=b[1]; fn=w=>w.length>=3&&w[0]===x&&w.endsWith(y); p.q=`Word that starts with {${U(x)}} and ends with {${U(y)}}`; p.why=`It has to start with ${U(x)} and end with ${U(y)}.`; }
       else { const X=WX[+s]; fn=X[1]; p.q=X[0]; p.why='That doesn’t fit the rule.'; }
       words=D.W.filter(fn); p.test=k=>/^[a-z]+$/.test(k)&&fn(k);
@@ -432,9 +437,10 @@ function mk(id){
       p.rule=a==='cp'?`The answer must be the capital city of a country in ${CONT[b]}.`:`The answer must be the capital city of a country, and its name must start with "${U(b)}".`;
     } else {
       p.miss='Not on our list of cities with 15,000+ people.';
-      if(a==='ci'){ p.q=`City in {${ccName(b)}}`; p.items=city(x=>x.cc===b); p.rule=`The answer must be a city or town in ${ccName(b)}.`; }
+      if(a==='st'){ const [cc,adm]=b.split('-'), lab=((D.sp.st||[]).find(x=>x[0]===b)||[b,b])[1]; p.q=`City or town in {${lab}}`; p.items=city(x=>x.cc===cc&&x.adm===adm,true); p.rule=`The answer must be a city or town in ${lab}.`; }
+      else if(a==='ci'){ p.q=`City in {${ccName(b)}}`; p.items=city(x=>x.cc===b,true); p.rule=`The answer must be a city or town in ${ccName(b)}.`; }
       else if(a==='cl'){ const fn=starts(b); p.q=`City that starts with {${U(b)}}`; p.items=city(x=>fn(keyOf(x.n)),true); p.test=fn; p.why=`That doesn’t start with ${U(b)}.`; p.rule=`The answer must be a real city or town anywhere in the world whose name starts with "${U(b)}".`; }
-      else if(a==='cil'){ const fn=starts(c); p.q=`City in {${ccName(b)}} that starts with {${U(c)}}`; p.items=city(x=>x.cc===b&&fn(keyOf(x.n))); p.test=fn; p.why=`That doesn’t start with ${U(c)}.`; p.rule=`The answer must be a city or town in ${ccName(b)} whose name starts with "${U(c)}".`; }
+      else if(a==='cil'){ const fn=starts(c); p.q=`City in {${ccName(b)}} that starts with {${U(c)}}`; p.items=city(x=>x.cc===b&&fn(keyOf(x.n)),true); p.test=fn; p.why=`That doesn’t start with ${U(c)}.`; p.rule=`The answer must be a city or town in ${ccName(b)} whose name starts with "${U(c)}".`; }
     }
   } else if(f==='n'&&a==='w'){
     p.kind='name'; p.one=true; p.miss='Not on our list of names.';
