@@ -51,6 +51,7 @@ These config values are meant to be public: every Firebase website includes them
 1. Put the files in a public GitHub repository.
 2. In the repository, open Settings, then Pages. Under Build and deployment, choose Deploy from a branch, pick `main` and `/ (root)`, and save.
 3. After a minute the game is at `https://<your-username>.github.io/<repository-name>/`.
+4. Change the site address in `sitemap.xml` and in the `canonical` and `og:` lines at the top of `index.html` to your own. Those lines are what search engines and link previews read.
 
 Open the link on a school device before game day. Some school networks block certain sites, and the game needs `github.io`, `gstatic.com` and `firebaseio.com`.
 
